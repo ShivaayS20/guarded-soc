@@ -7,6 +7,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.api.routes import events
 from app.core.config import settings
 from app.core.database import get_session
 from app.core.logging import configure_logging
@@ -15,6 +16,7 @@ configure_logging(settings.log_level)
 logger = logging.getLogger(__name__)
 
 app = FastAPI(title="GuardedSOC")
+app.include_router(events.router)
 
 
 @app.get("/health")
