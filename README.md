@@ -2,7 +2,7 @@
 
 A multi-agent security operations platform with runtime security enforcement for AI agents.
 
-**Status:** in development. Event ingestion works for Windows host logs and for synthetic application events. Detection, agents, the gateway and the UI do not exist yet.
+**Status:** in development. Event ingestion, deterministic detection rules and an evaluation harness work. Incidents, agents, the gateway and the UI do not exist yet.
 
 ## Setup
 
@@ -58,3 +58,4 @@ Running this again adds nothing. Browse the events with `GET /events` at <http:/
 ## Documentation
 
 - `docs/architecture/ingestion.md`: how ingestion works
+- `docs/evaluation/README.md`: labels, the held-out split and how to measure detection
