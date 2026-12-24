@@ -1,0 +1,15 @@
+# FROZEN on 2026-12-24, before any detection rule was written or evaluated.
+# Never change this file. An unusable held-out scenario is removed and reported, not replaced.
+# Selection is explained in docs/evaluation/README.md.
+development:
+  - SDWIN-200806015757 # D1 Covenant Remote File Copy
+  - SDWIN-200722001847 # D2 Empire Elevated Registry Run Keys
+  - SDWIN-200805020926 # D3 Covenant DCSync
+  - SDWIN-200806035621 # D4 Covenant SharpWMI Exec
+  - SDWIN-200721232741 # D5 Empire Regsvr32 Execution
+  - SDWIN-190518211456 # D6 Empire Invoke PSRemoting
+held_out:
+  - SDWIN-200904032946 # H1 Invoke BypassUAC FodHelper
+  - SDWIN-200806115603 # H2 Covenant PowerShell Remoting Command
+  - SDWIN-191027055035 # H3 RDP TaskManager LSASS Dump
+  - SDWIN-200921001437 # H4 Empire Invoke WMI

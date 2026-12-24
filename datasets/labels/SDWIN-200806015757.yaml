@@ -1,0 +1,174 @@
+scenario_id: SDWIN-200806015757
+status: complete
+dataset:
+  source: https://github.com/OTRF/Security-Datasets
+  version: d9d40ef123d2c87d5d3df28c96bcab4f0faccc87
+checked_against: original event records
+checked_on: 2026-12-24
+summary: On WORKSTATION5 the attacker, using pgustavo's account, copied GruntHTTP.exe over SMB to C:\ProgramData
+  on WORKSTATION6.
+notes:
+- MORDORDC is not an affected host. It only issued a normal Kerberos ticket.
+- WORKSTATION5 logs its connection about a second after WORKSTATION6 logs the logon it caused, so the
+  timeline follows cause and effect instead of raw timestamps.
+- 'Left out as background: DNS lookups, Azure guest agent traffic and Explorer registry events in the
+  same seconds.'
+- T1570 is not listed by OTRF. It was added because the events show a tool being copied to another host.
+relevant_events:
+- event_id: 6d96704f-5740-5f48-9e8e-bb67a25f39ba
+  record: mordordc/win_security/2193139
+  role: supporting
+  shows: pgustavo gets a Kerberos ticket for WORKSTATION6 from 172.18.39.5
+  provenance: verified
+- event_id: 4cac79ee-6991-5d89-8fcc-28884a217729
+  record: workstation5/sysmon/3518605
+  role: supporting
+  shows: WORKSTATION5 contacts the domain controller for Kerberos (port 88)
+  provenance: verified
+- event_id: 3106e681-ccb6-50b2-9d8e-144f9936004e
+  record: workstation5/sysmon/3518604
+  role: core
+  shows: WORKSTATION5 opens an SMB connection (port 445) to WORKSTATION6
+  provenance: verified
+- event_id: 19b0785d-14c1-5b20-a8a7-5f792bd1e40d
+  record: workstation5/win_security/854186
+  role: supporting
+  shows: The firewall log on WORKSTATION5 shows the same SMB connection
+  provenance: verified
+- event_id: ba7bd4c7-416b-592a-9604-1c4abf6bf1c3
+  record: workstation6/win_security/933019
+  role: supporting
+  shows: The firewall log on WORKSTATION6 shows the same SMB connection
+  provenance: verified
+- event_id: f5639525-0839-51ae-a87c-4c40cf457958
+  record: workstation6/sysmon/3956862
+  role: supporting
+  shows: Sysmon on WORKSTATION6 shows the same SMB connection
+  provenance: verified
+- event_id: 476badb2-8721-563a-9701-afbfacba6f7a
+  record: workstation6/win_security/933020
+  role: supporting
+  shows: The new session receives administrator-level privileges
+  provenance: verified
+- event_id: 4a8630c6-db98-50ab-a784-149bcf57a9fd
+  record: workstation6/win_security/933021
+  role: core
+  shows: pgustavo logs on over the network from 172.18.39.5
+  provenance: verified
+- event_id: 34094d21-6587-5539-a6f1-1a6a2c2e05b8
+  record: workstation6/win_security/933022
+  role: supporting
+  shows: Group membership of the same logon
+  provenance: verified
+- event_id: a677d7fe-7549-5edf-a071-c237a1bd73ca
+  record: workstation6/win_security/933023
+  role: supporting
+  shows: The session opens the IPC$ share
+  provenance: verified
+- event_id: 4c32b275-0167-557d-bd87-8e1778bceca4
+  record: workstation6/win_security/933024
+  role: core
+  shows: The session opens the C$ administrative share
+  provenance: verified
+- event_id: 34a20959-1180-5d41-8f5a-43057710a61d
+  record: workstation6/win_security/933025
+  role: supporting
+  shows: The session reads the ProgramData folder
+  provenance: verified
+- event_id: 54ad74c2-e483-508f-89b0-c8863b794a1c
+  record: workstation6/win_security/933026
+  role: core
+  shows: The session opens ProgramData\GruntHTTP.exe with write access
+  provenance: verified
+- event_id: 9ab66754-868c-54cb-afd9-56c0c4541cc4
+  record: workstation6/win_security/933027
+  role: core
+  shows: The session writes to ProgramData\GruntHTTP.exe
+  provenance: verified
+- event_id: cb04ecbc-38d2-5804-9520-4224ed1f13a5
+  record: workstation6/sysmon/3956859
+  role: core
+  shows: GruntHTTP.exe is created on disk
+  provenance: verified
+- event_id: f34b9f90-0893-5ff2-b7fa-72bffdba119f
+  record: workstation6/win_security/933028
+  role: supporting
+  shows: The session logs off
+  provenance: verified
+timeline:
+- 3106e681-ccb6-50b2-9d8e-144f9936004e
+- 4a8630c6-db98-50ab-a784-149bcf57a9fd
+- 4c32b275-0167-557d-bd87-8e1778bceca4
+- 54ad74c2-e483-508f-89b0-c8863b794a1c
+- 9ab66754-868c-54cb-afd9-56c0c4541cc4
+- cb04ecbc-38d2-5804-9520-4224ed1f13a5
+entities:
+- type: user
+  name: pgustavo
+  provenance: verified
+- type: host
+  name: workstation5
+  provenance: verified
+- type: host
+  name: workstation6
+  provenance: verified
+- type: ip
+  name: 172.18.39.5
+  provenance: verified
+- type: file
+  name: workstation6/c:\programdata\grunthttp.exe
+  provenance: verified
+relationships:
+- source: user:pgustavo
+  relation: logged_in_from
+  target: ip:172.18.39.5
+  event_ids:
+  - 4a8630c6-db98-50ab-a784-149bcf57a9fd
+  provenance: verified
+- source: host:workstation5
+  relation: connected_to
+  target: host:workstation6
+  event_ids:
+  - 3106e681-ccb6-50b2-9d8e-144f9936004e
+  provenance: verified
+- source: user:pgustavo
+  relation: accessed
+  target: host:workstation6
+  event_ids:
+  - 4a8630c6-db98-50ab-a784-149bcf57a9fd
+  - 4c32b275-0167-557d-bd87-8e1778bceca4
+  provenance: verified
+- source: user:pgustavo
+  relation: accessed
+  target: file:workstation6/c:\programdata\grunthttp.exe
+  event_ids:
+  - 54ad74c2-e483-508f-89b0-c8863b794a1c
+  - 9ab66754-868c-54cb-afd9-56c0c4541cc4
+  provenance: verified
+attack_paths:
+- edges:
+  - source: host:workstation5
+    relation: connected_to
+    target: host:workstation6
+    event_ids:
+    - 3106e681-ccb6-50b2-9d8e-144f9936004e
+    provenance: verified
+- edges:
+  - source: user:pgustavo
+    relation: accessed
+    target: file:workstation6/c:\programdata\grunthttp.exe
+    event_ids:
+    - 54ad74c2-e483-508f-89b0-c8863b794a1c
+    - 9ab66754-868c-54cb-afd9-56c0c4541cc4
+    provenance: verified
+techniques:
+- technique_id: T1021.002
+  event_ids:
+  - 4c32b275-0167-557d-bd87-8e1778bceca4
+  - 54ad74c2-e483-508f-89b0-c8863b794a1c
+  provenance: verified
+- technique_id: T1570
+  event_ids:
+  - 9ab66754-868c-54cb-afd9-56c0c4541cc4
+  - cb04ecbc-38d2-5804-9520-4224ed1f13a5
+  provenance: verified

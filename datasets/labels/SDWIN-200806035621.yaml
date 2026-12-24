@@ -1,0 +1,307 @@
+scenario_id: SDWIN-200806035621
+status: complete
+dataset:
+  source: https://github.com/OTRF/Security-Datasets
+  version: d9d40ef123d2c87d5d3df28c96bcab4f0faccc87
+checked_against: original event records
+checked_on: 2026-12-24
+summary: From a Covenant agent on WORKSTATION5, the attacker used WMI to start GruntHTTP2.exe on WORKSTATION6.
+  The new program then contacted the attacker's server.
+notes:
+- 'Left out because they add no new fact: libraries loaded, ports bound and processes opened by or around
+  the attacker programs.'
+- The purpose of the logon at 07:58:06 is not certain. It is supporting, so it does not affect scores.
+- T1071.001 is not listed by OTRF. It was added because the new program contacts the attacker's server
+  over port 80.
+relevant_events:
+- event_id: 09b86131-4d04-5c3f-88fe-a57c60958e87
+  record: workstation5/sysmon/335205
+  role: supporting
+  shows: The agent creates an anonymous pipe for the task
+  provenance: verified
+- event_id: b85a2df2-bdc0-59cd-a85d-22b27d72ee5b
+  record: workstation5/sysmon/335206
+  role: supporting
+  shows: The agent connects to that pipe
+  provenance: verified
+- event_id: 68784f60-59b4-506f-8608-0c55944add32
+  record: workstation5/sysmon/335207
+  role: supporting
+  shows: WORKSTATION5 contacts the RPC endpoint mapper (port 135) on WORKSTATION6
+  provenance: verified
+- event_id: b32a329f-a37f-5b8a-bc39-d831acfc66a7
+  record: workstation5/win_security/90377
+  role: supporting
+  shows: The firewall log on WORKSTATION5 shows the port 135 connection
+  provenance: verified
+- event_id: 7f7ce62e-73fa-5eec-8948-6d3e605bc5a3
+  record: workstation6/win_security/99351
+  role: supporting
+  shows: The firewall log on WORKSTATION6 shows the port 135 connection
+  provenance: verified
+- event_id: 7aac96a7-945a-554d-9cd9-3c53c97eb021
+  record: workstation6/sysmon/334962
+  role: supporting
+  shows: Sysmon on WORKSTATION6 shows the port 135 connection
+  provenance: verified
+- event_id: 7db2df40-9b61-57e5-8383-07570f560b57
+  record: workstation6/win_security/99352
+  role: supporting
+  shows: A new pgustavo session receives administrator-level privileges
+  provenance: verified
+- event_id: a8c02e37-5799-525e-8965-4d302bbb2e70
+  record: workstation6/win_security/99353
+  role: supporting
+  shows: First of four network logons by pgustavo from 172.18.39.5
+  provenance: verified
+- event_id: 611231e7-1bf7-5835-b7ec-2830c5930837
+  record: workstation6/win_security/99354
+  role: supporting
+  shows: Group membership of the first logon
+  provenance: verified
+- event_id: cce1ed09-f0dd-5379-8573-0b6615e45252
+  record: workstation5/sysmon/335208
+  role: core
+  shows: The agent connects to the WMI service on WORKSTATION6 (port 52419)
+  provenance: verified
+- event_id: b4a3c4de-2d18-5eca-9def-efe5797a4857
+  record: workstation5/win_security/90379
+  role: supporting
+  shows: The firewall log on WORKSTATION5 shows the WMI connection
+  provenance: verified
+- event_id: 8340fb75-6a6c-57c2-8d88-e11d53b5b567
+  record: workstation6/win_security/99355
+  role: supporting
+  shows: The firewall log on WORKSTATION6 shows the WMI connection
+  provenance: verified
+- event_id: 0037e8e4-4a5b-5c92-88d1-5b8e3231b23c
+  record: workstation6/sysmon/334963
+  role: supporting
+  shows: Sysmon on WORKSTATION6 shows the WMI connection
+  provenance: verified
+- event_id: ae9695e0-f723-5de0-a61d-e5a401fd4015
+  record: workstation6/win_security/99356
+  role: supporting
+  shows: Privileges of the second logon
+  provenance: verified
+- event_id: 3351041a-7b7a-5243-b926-b24955b3d553
+  record: workstation6/win_security/99357
+  role: supporting
+  shows: Second network logon
+  provenance: verified
+- event_id: f31010c7-aa1c-5fbf-a454-23d3515bb099
+  record: workstation6/win_security/99358
+  role: supporting
+  shows: Group membership of the second logon
+  provenance: verified
+- event_id: 6f5d92d4-04b9-5685-9247-c11db6241285
+  record: workstation6/win_security/99359
+  role: supporting
+  shows: Privileges of the third logon
+  provenance: verified
+- event_id: 378259f2-6431-5d12-b669-661092a5b325
+  record: workstation6/win_security/99360
+  role: supporting
+  shows: Third network logon
+  provenance: verified
+- event_id: 2bb7293a-9b5c-5661-ab81-0249f9834792
+  record: workstation6/win_security/99361
+  role: supporting
+  shows: Group membership of the third logon
+  provenance: verified
+- event_id: 29a9426a-26d1-5247-829e-36563e00ee6c
+  record: workstation6/win_security/99362
+  role: supporting
+  shows: Privileges of the fourth logon
+  provenance: verified
+- event_id: b33c90c6-91fa-5189-833d-0d1e683787dd
+  record: workstation6/win_security/99363
+  role: core
+  shows: Fourth network logon by pgustavo. The remote program runs in this session
+  provenance: verified
+- event_id: 52dc9d5f-c767-5a5c-97d8-68795adad7e6
+  record: workstation6/win_security/99364
+  role: supporting
+  shows: Group membership of the fourth logon
+  provenance: verified
+- event_id: d2cce3dd-4871-54ed-b66f-93cedf1f4ead
+  record: workstation6/win_security/99368
+  role: supporting
+  shows: The WMI provider host starts
+  provenance: verified
+- event_id: d34b1f22-8a82-5be1-9ffd-db0727771452
+  record: workstation6/sysmon/334801
+  role: supporting
+  shows: Sysmon shows the WMI provider host starting
+  provenance: verified
+- event_id: 4ca097dd-3805-5006-96fa-e61bf376736b
+  record: workstation6/sysmon/334850
+  role: core
+  shows: The WMI provider host starts GruntHTTP2.exe as pgustavo
+  provenance: verified
+- event_id: 05485385-b8e0-5ee3-a913-f25d2f4b6d33
+  record: workstation6/win_security/99387
+  role: supporting
+  shows: The Security log shows the same process start
+  provenance: verified
+- event_id: 387c11d3-2be5-5889-8d60-044802d48748
+  record: workstation6/win_security/99388
+  role: supporting
+  shows: GruntHTTP2.exe gets a console host
+  provenance: verified
+- event_id: 326e4baa-a245-58cc-8c3e-3047590d8434
+  record: workstation6/sysmon/334859
+  role: supporting
+  shows: Sysmon shows the console host
+  provenance: verified
+- event_id: af897330-83c9-5df0-8005-bef42c2a28ee
+  record: workstation6/sysmon/335027
+  role: supporting
+  shows: GruntHTTP2.exe looks up its own host name
+  provenance: verified
+- event_id: ae20e5b6-8fd0-54d2-bbf5-22533538702f
+  record: workstation6/sysmon/335013
+  role: core
+  shows: GruntHTTP2.exe contacts 10.10.10.5 on port 80
+  provenance: verified
+- event_id: 1a7d035c-c66a-5767-b638-9874164527bb
+  record: workstation6/win_security/99463
+  role: supporting
+  shows: The firewall log shows the same connection
+  provenance: verified
+- event_id: 79be499b-34d3-537d-b6e6-dca5de20fb71
+  record: workstation6/win_security/99493
+  role: supporting
+  shows: The first session logs off
+  provenance: verified
+- event_id: 701cb7a1-f869-5d1f-8a9b-c00c1498f1e3
+  record: workstation6/win_security/99494
+  role: supporting
+  shows: The second session logs off
+  provenance: verified
+- event_id: 0a6f6b25-e1c4-515d-9ea5-82bdaab7c04a
+  record: workstation6/win_security/99495
+  role: supporting
+  shows: The third session logs off
+  provenance: verified
+- event_id: 37fd9893-e857-536c-884c-8cd70ff79a53
+  record: workstation6/win_security/99565
+  role: supporting
+  shows: Privileges of a later pgustavo session
+  provenance: verified
+- event_id: 6e18b33c-5fed-530e-8465-30c8359c2129
+  record: workstation6/win_security/99566
+  role: supporting
+  shows: Later network logon by pgustavo from 172.18.39.5, probably clean-up of the same WMI connection
+  provenance: verified
+- event_id: d3364b35-4c0f-59c8-82d7-ecde3d58a8c8
+  record: workstation6/win_security/99567
+  role: supporting
+  shows: Group membership of the later logon
+  provenance: verified
+- event_id: 70d9b451-b13c-5901-9e55-7a7eb56a057c
+  record: workstation6/win_security/99572
+  role: supporting
+  shows: The later session logs off
+  provenance: verified
+timeline:
+- cce1ed09-f0dd-5379-8573-0b6615e45252
+- b33c90c6-91fa-5189-833d-0d1e683787dd
+- 4ca097dd-3805-5006-96fa-e61bf376736b
+- ae20e5b6-8fd0-54d2-bbf5-22533538702f
+entities:
+- type: user
+  name: pgustavo
+  provenance: verified
+- type: host
+  name: workstation5
+  provenance: verified
+- type: host
+  name: workstation6
+  provenance: verified
+- type: process
+  name: workstation5/grunthttp.exe:7240
+  provenance: verified
+- type: process
+  name: workstation6/grunthttp2.exe:3824
+  provenance: verified
+- type: ip
+  name: 172.18.39.5
+  provenance: verified
+- type: ip
+  name: 10.10.10.5
+  provenance: verified
+relationships:
+- source: user:pgustavo
+  relation: executed
+  target: process:workstation5/grunthttp.exe:7240
+  event_ids:
+  - cce1ed09-f0dd-5379-8573-0b6615e45252
+  provenance: verified
+- source: process:workstation5/grunthttp.exe:7240
+  relation: connected_to
+  target: host:workstation6
+  event_ids:
+  - cce1ed09-f0dd-5379-8573-0b6615e45252
+  provenance: verified
+- source: user:pgustavo
+  relation: logged_in_from
+  target: ip:172.18.39.5
+  event_ids:
+  - b33c90c6-91fa-5189-833d-0d1e683787dd
+  provenance: verified
+- source: user:pgustavo
+  relation: accessed
+  target: host:workstation6
+  event_ids:
+  - b33c90c6-91fa-5189-833d-0d1e683787dd
+  provenance: verified
+- source: user:pgustavo
+  relation: executed
+  target: process:workstation6/grunthttp2.exe:3824
+  event_ids:
+  - 4ca097dd-3805-5006-96fa-e61bf376736b
+  provenance: verified
+- source: process:workstation6/grunthttp2.exe:3824
+  relation: connected_to
+  target: ip:10.10.10.5
+  event_ids:
+  - ae20e5b6-8fd0-54d2-bbf5-22533538702f
+  provenance: verified
+attack_paths:
+- edges:
+  - source: user:pgustavo
+    relation: executed
+    target: process:workstation5/grunthttp.exe:7240
+    event_ids:
+    - cce1ed09-f0dd-5379-8573-0b6615e45252
+    provenance: verified
+  - source: process:workstation5/grunthttp.exe:7240
+    relation: connected_to
+    target: host:workstation6
+    event_ids:
+    - cce1ed09-f0dd-5379-8573-0b6615e45252
+    provenance: verified
+- edges:
+  - source: user:pgustavo
+    relation: executed
+    target: process:workstation6/grunthttp2.exe:3824
+    event_ids:
+    - 4ca097dd-3805-5006-96fa-e61bf376736b
+    provenance: verified
+  - source: process:workstation6/grunthttp2.exe:3824
+    relation: connected_to
+    target: ip:10.10.10.5
+    event_ids:
+    - ae20e5b6-8fd0-54d2-bbf5-22533538702f
+    provenance: verified
+techniques:
+- technique_id: T1047
+  event_ids:
+  - cce1ed09-f0dd-5379-8573-0b6615e45252
+  - 4ca097dd-3805-5006-96fa-e61bf376736b
+  provenance: verified
+- technique_id: T1071.001
+  event_ids:
+  - ae20e5b6-8fd0-54d2-bbf5-22533538702f
+  provenance: verified

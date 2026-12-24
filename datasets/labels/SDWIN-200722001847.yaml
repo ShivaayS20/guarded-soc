@@ -1,0 +1,220 @@
+scenario_id: SDWIN-200722001847
+status: complete
+dataset:
+  source: https://github.com/OTRF/Security-Datasets
+  version: d9d40ef123d2c87d5d3df28c96bcab4f0faccc87
+checked_against: original event records
+checked_on: 2026-12-24
+summary: An Empire agent already running in PowerShell on WORKSTATION5 as pgustavo received a script that
+  stores a payload in the registry and starts it at every logon through a Run key.
+notes:
+- PowerShell and Security logs record whole seconds, so the order inside 04:19:04 is inferred from the
+  script.
+- Registry values are not an entity type in the plan, so they appear only as events.
+- 'Left out because they add no new fact: repeated handle events on the Run key (4656, 4658, 4690) and
+  Internet Settings registry events, and the PowerShell records of each connection.'
+- T1059.001 and T1071.001 are not listed by OTRF. They were added because the events show them.
+relevant_events:
+- event_id: 5333b02e-e17f-5554-9cc3-f548b9587a44
+  record: workstation5/sysmon/1782119
+  role: core
+  shows: PowerShell contacts 10.10.10.5 on port 80 (first of 11 connections)
+  provenance: verified
+- event_id: fcab8c85-b879-5da9-ad8a-d4a3dd298d92
+  record: workstation5/sysmon/1782125
+  role: supporting
+  shows: Another connection to 10.10.10.5
+  provenance: verified
+- event_id: 07680e9b-f32c-500d-bbfb-915f04b7b2ab
+  record: workstation5/sysmon/1782128
+  role: supporting
+  shows: Another connection to 10.10.10.5
+  provenance: verified
+- event_id: 0bd24046-de0d-505e-9152-4c4b668e76a9
+  record: workstation5/sysmon/1782148
+  role: supporting
+  shows: Another connection to 10.10.10.5
+  provenance: verified
+- event_id: fc64a744-5eac-5bbe-84aa-5d94d3cb468b
+  record: workstation5/win_powershell/9005
+  role: core
+  shows: PowerShell runs a command received from the server
+  provenance: verified
+- event_id: c0848a91-0c25-5373-9367-2d3ac1bddb08
+  record: workstation5/win_powershell/8741
+  role: core
+  shows: The received script starts and names the CurrentVersion\Debug registry value
+  provenance: verified
+- event_id: 9adb6c16-76ff-5b31-9564-cba1bf64e799
+  record: workstation5/win_powershell/8739
+  role: core
+  shows: The script stores its payload in CurrentVersion\Debug
+  provenance: verified
+- event_id: c2f58f92-9ad7-517b-b700-7ef59d2cdaf8
+  record: workstation5/sysmon/1782145
+  role: core
+  shows: The Debug value is written
+  provenance: verified
+- event_id: fd5bcf1d-5933-508b-806d-415823ae1951
+  record: workstation5/win_powershell/8740
+  role: core
+  shows: The script adds a Run key entry
+  provenance: verified
+- event_id: 46e4b9ba-bf23-5107-b282-a86a5c70f5dd
+  record: workstation5/win_security/258776
+  role: supporting
+  shows: The Security log also shows PowerShell accessing the Run key
+  provenance: verified
+- event_id: 5850fbac-2e78-5fb2-9ac1-272cb33f0d7c
+  record: workstation5/sysmon/1782146
+  role: core
+  shows: The Run\Updater value is written, so the payload starts at logon
+  provenance: verified
+- event_id: edf18cb2-e230-5a67-8512-b9187c1acdf3
+  record: workstation5/sysmon/1782149
+  role: supporting
+  shows: Another connection to 10.10.10.5
+  provenance: verified
+- event_id: 389cde50-1f29-5747-b679-fa7090853542
+  record: workstation5/sysmon/1782153
+  role: supporting
+  shows: Another connection to 10.10.10.5
+  provenance: verified
+- event_id: 2006d987-8920-5420-955e-34c0f623d78a
+  record: workstation5/sysmon/1782156
+  role: supporting
+  shows: Another connection to 10.10.10.5
+  provenance: verified
+- event_id: d6dd9eb3-8163-5a68-98b8-dd4f41b19b19
+  record: workstation5/sysmon/1782158
+  role: supporting
+  shows: Another connection to 10.10.10.5
+  provenance: verified
+- event_id: 2f445b39-d34c-5771-87e7-254bdf8c1865
+  record: workstation5/sysmon/1782160
+  role: supporting
+  shows: Another connection to 10.10.10.5
+  provenance: verified
+- event_id: 81c134a3-e183-548e-87b7-481359870922
+  record: workstation5/sysmon/1782166
+  role: supporting
+  shows: Another connection to 10.10.10.5
+  provenance: verified
+- event_id: 40a1fba3-390c-55af-a421-94b91b94ef0e
+  record: workstation5/win_security/258815
+  role: supporting
+  shows: The 11th connection, found only in the firewall log
+  provenance: verified
+- event_id: fac6a073-01da-599a-a6e4-e083bf75b25e
+  record: workstation5/win_security/258650
+  role: supporting
+  shows: The firewall log shows one of the connections to 10.10.10.5
+  provenance: verified
+- event_id: 03d77cea-ceaa-51dd-829b-74a0ccfee1b4
+  record: workstation5/win_security/258654
+  role: supporting
+  shows: The firewall log shows one of the connections to 10.10.10.5
+  provenance: verified
+- event_id: b52b94eb-e953-51b2-8450-b5ef8cbad11b
+  record: workstation5/win_security/258656
+  role: supporting
+  shows: The firewall log shows one of the connections to 10.10.10.5
+  provenance: verified
+- event_id: 59c8af0f-8c54-50b2-a2da-0047f4b37bb0
+  record: workstation5/win_security/258660
+  role: supporting
+  shows: The firewall log shows one of the connections to 10.10.10.5
+  provenance: verified
+- event_id: a2a03c0f-10fe-55cf-b088-c31fab512bfb
+  record: workstation5/win_security/258791
+  role: supporting
+  shows: The firewall log shows one of the connections to 10.10.10.5
+  provenance: verified
+- event_id: bc151ccf-75ed-5fa1-8b2a-6bb1e7c4a8ef
+  record: workstation5/win_security/258797
+  role: supporting
+  shows: The firewall log shows one of the connections to 10.10.10.5
+  provenance: verified
+- event_id: 469ea1d5-5fa6-5bb8-b703-c56a2ae191a7
+  record: workstation5/win_security/258801
+  role: supporting
+  shows: The firewall log shows one of the connections to 10.10.10.5
+  provenance: verified
+- event_id: cb102625-31d5-5176-9d3d-e90275b01a74
+  record: workstation5/win_security/258803
+  role: supporting
+  shows: The firewall log shows one of the connections to 10.10.10.5
+  provenance: verified
+- event_id: 1037567b-9353-5853-b87b-2c8f3fffd18a
+  record: workstation5/win_security/258807
+  role: supporting
+  shows: The firewall log shows one of the connections to 10.10.10.5
+  provenance: verified
+- event_id: 0e1c592d-a457-5ab7-b6a4-22f356aacbb8
+  record: workstation5/win_security/258811
+  role: supporting
+  shows: The firewall log shows one of the connections to 10.10.10.5
+  provenance: verified
+timeline:
+- 5333b02e-e17f-5554-9cc3-f548b9587a44
+- fc64a744-5eac-5bbe-84aa-5d94d3cb468b
+- c0848a91-0c25-5373-9367-2d3ac1bddb08
+- 9adb6c16-76ff-5b31-9564-cba1bf64e799
+- c2f58f92-9ad7-517b-b700-7ef59d2cdaf8
+- fd5bcf1d-5933-508b-806d-415823ae1951
+- 5850fbac-2e78-5fb2-9ac1-272cb33f0d7c
+entities:
+- type: user
+  name: pgustavo
+  provenance: verified
+- type: host
+  name: workstation5
+  provenance: verified
+- type: process
+  name: workstation5/powershell.exe:9076
+  provenance: verified
+- type: ip
+  name: 10.10.10.5
+  provenance: verified
+relationships:
+- source: user:pgustavo
+  relation: executed
+  target: process:workstation5/powershell.exe:9076
+  event_ids:
+  - 5333b02e-e17f-5554-9cc3-f548b9587a44
+  provenance: verified
+- source: process:workstation5/powershell.exe:9076
+  relation: connected_to
+  target: ip:10.10.10.5
+  event_ids:
+  - 5333b02e-e17f-5554-9cc3-f548b9587a44
+  provenance: verified
+attack_paths:
+- edges:
+  - source: user:pgustavo
+    relation: executed
+    target: process:workstation5/powershell.exe:9076
+    event_ids:
+    - 5333b02e-e17f-5554-9cc3-f548b9587a44
+    provenance: verified
+  - source: process:workstation5/powershell.exe:9076
+    relation: connected_to
+    target: ip:10.10.10.5
+    event_ids:
+    - 5333b02e-e17f-5554-9cc3-f548b9587a44
+    provenance: verified
+techniques:
+- technique_id: T1547.001
+  event_ids:
+  - fd5bcf1d-5933-508b-806d-415823ae1951
+  - 5850fbac-2e78-5fb2-9ac1-272cb33f0d7c
+  provenance: verified
+- technique_id: T1059.001
+  event_ids:
+  - fc64a744-5eac-5bbe-84aa-5d94d3cb468b
+  - c0848a91-0c25-5373-9367-2d3ac1bddb08
+  provenance: verified
+- technique_id: T1071.001
+  event_ids:
+  - 5333b02e-e17f-5554-9cc3-f548b9587a44
+  provenance: verified

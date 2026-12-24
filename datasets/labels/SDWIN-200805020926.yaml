@@ -1,0 +1,199 @@
+scenario_id: SDWIN-200805020926
+status: complete
+dataset:
+  source: https://github.com/OTRF/Security-Datasets
+  version: d9d40ef123d2c87d5d3df28c96bcab4f0faccc87
+checked_against: original event records
+checked_on: 2026-12-24
+summary: From a Covenant agent on WORKSTATION5, the attacker used pgustavo's rights to request directory
+  replication from the domain controller and read the password hashes of the krbtgt account (DCSync).
+notes:
+- 'Left out because they add no new fact: libraries loaded, ports bound and processes opened by or around
+  the attacker programs.'
+- The krbtgt account is named only in the attacker console output published by OTRF. The events do not
+  name it, so it is not an entity here.
+- 'Left out as background: machine account logons, the LDAP connection made by lsass, and Azure agent
+  traffic.'
+relevant_events:
+- event_id: 3a315ba9-9d09-5dc4-9fee-026925dc3107
+  record: workstation5/win_security/110759
+  role: supporting
+  shows: The agent process tries to use a sensitive privilege
+  provenance: verified
+- event_id: 0b0d4701-d931-50db-942f-fa532a6ba5e1
+  record: workstation5/win_security/110760
+  role: supporting
+  shows: The agent process tries to use a sensitive privilege again
+  provenance: verified
+- event_id: 5f4e2c7f-16e6-57bd-b721-adb707f89786
+  record: workstation5/sysmon/479982
+  role: supporting
+  shows: The agent looks up MORDORDC
+  provenance: verified
+- event_id: d5862846-bd11-5b9e-8480-156a2d6b52f0
+  record: workstation5/sysmon/479979
+  role: supporting
+  shows: The agent contacts the RPC endpoint mapper (port 135) on MORDORDC
+  provenance: verified
+- event_id: 53699210-d57f-5406-bab7-8b935b4444bc
+  record: workstation5/win_security/110762
+  role: supporting
+  shows: The firewall log on WORKSTATION5 shows the port 135 connection
+  provenance: verified
+- event_id: c88447dc-f298-50e0-88e1-19c1c01fe205
+  record: mordordc/win_security/215509
+  role: supporting
+  shows: The firewall log on MORDORDC shows the port 135 connection
+  provenance: verified
+- event_id: de586143-0e36-5a5a-806b-cc2eadec81db
+  record: mordordc/sysmon/284953
+  role: supporting
+  shows: Sysmon on MORDORDC shows the port 135 connection
+  provenance: verified
+- event_id: 73b1a453-e7d7-5222-8cda-7e3a8cc06a4b
+  record: workstation5/sysmon/479980
+  role: core
+  shows: The agent connects to the directory service on MORDORDC (port 49674)
+  provenance: verified
+- event_id: de27fe76-7693-5481-b072-d43125565a61
+  record: workstation5/win_security/110764
+  role: supporting
+  shows: The firewall log on WORKSTATION5 shows the port 49674 connection
+  provenance: verified
+- event_id: 003157a4-b919-57b2-b4d9-98fdc79e90c2
+  record: mordordc/win_security/215510
+  role: supporting
+  shows: The firewall log on MORDORDC shows the port 49674 connection
+  provenance: verified
+- event_id: 79075e7a-2a7a-5c4e-beab-9a4adb8c52dc
+  record: mordordc/sysmon/284954
+  role: supporting
+  shows: Sysmon on MORDORDC shows the port 49674 connection
+  provenance: verified
+- event_id: 6b0e39ff-5371-586f-aa1c-722033614d6b
+  record: workstation5/sysmon/479983
+  role: supporting
+  shows: WORKSTATION5 contacts the domain controller for Kerberos (port 88)
+  provenance: verified
+- event_id: a4369b2c-4c9d-575f-b588-8f3f345b9a7d
+  record: workstation5/win_security/110768
+  role: supporting
+  shows: The firewall log on WORKSTATION5 shows the Kerberos connection
+  provenance: verified
+- event_id: cc3ab121-0de8-58b0-9862-22cc58890e3e
+  record: mordordc/win_security/215512
+  role: supporting
+  shows: The firewall log on MORDORDC shows the Kerberos connection
+  provenance: verified
+- event_id: c3e44181-00af-5c89-a30c-3ead2705cd70
+  record: mordordc/sysmon/284956
+  role: supporting
+  shows: Sysmon on MORDORDC shows the Kerberos connection
+  provenance: verified
+- event_id: 8486c63e-b491-567c-8ed2-ea7f60eb9c5d
+  record: mordordc/win_security/215513
+  role: supporting
+  shows: pgustavo gets a Kerberos ticket for MORDORDC from 172.18.39.5
+  provenance: verified
+- event_id: 075eb981-9371-5204-a89c-431a25c17c65
+  record: mordordc/win_security/215514
+  role: supporting
+  shows: The new session receives administrator-level privileges
+  provenance: verified
+- event_id: ae6000cb-ad01-53fd-a2eb-7b086e48cc26
+  record: mordordc/win_security/215515
+  role: core
+  shows: pgustavo logs on to MORDORDC over the network from 172.18.39.5
+  provenance: verified
+- event_id: 8fdc74d5-98ee-536d-9e97-3957254bd7c4
+  record: mordordc/win_security/215516
+  role: supporting
+  shows: Group membership of the same logon
+  provenance: verified
+- event_id: 8384bf3a-334b-5b91-9c77-88a8bf0440c3
+  record: mordordc/win_security/215522
+  role: core
+  shows: pgustavo requests directory replication (DS-Replication-Get-Changes)
+  provenance: verified
+- event_id: f46e48c4-98af-587a-aa6d-58593552eb96
+  record: mordordc/win_security/215523
+  role: core
+  shows: pgustavo requests directory replication (DS-Replication-Get-Changes)
+  provenance: verified
+- event_id: f6b01189-5056-55a1-a005-414d5057cf9d
+  record: mordordc/win_security/215524
+  role: core
+  shows: pgustavo requests directory replication (DS-Replication-Get-Changes-All, which includes password
+    hashes)
+  provenance: verified
+timeline:
+- 73b1a453-e7d7-5222-8cda-7e3a8cc06a4b
+- ae6000cb-ad01-53fd-a2eb-7b086e48cc26
+- 8384bf3a-334b-5b91-9c77-88a8bf0440c3
+- f46e48c4-98af-587a-aa6d-58593552eb96
+- f6b01189-5056-55a1-a005-414d5057cf9d
+entities:
+- type: user
+  name: pgustavo
+  provenance: verified
+- type: host
+  name: workstation5
+  provenance: verified
+- type: host
+  name: mordordc
+  provenance: verified
+- type: process
+  name: workstation5/grunthttp.exe:2064
+  provenance: verified
+- type: ip
+  name: 172.18.39.5
+  provenance: verified
+relationships:
+- source: user:pgustavo
+  relation: executed
+  target: process:workstation5/grunthttp.exe:2064
+  event_ids:
+  - 73b1a453-e7d7-5222-8cda-7e3a8cc06a4b
+  provenance: verified
+- source: process:workstation5/grunthttp.exe:2064
+  relation: connected_to
+  target: host:mordordc
+  event_ids:
+  - 73b1a453-e7d7-5222-8cda-7e3a8cc06a4b
+  provenance: verified
+- source: user:pgustavo
+  relation: logged_in_from
+  target: ip:172.18.39.5
+  event_ids:
+  - ae6000cb-ad01-53fd-a2eb-7b086e48cc26
+  provenance: verified
+- source: user:pgustavo
+  relation: accessed
+  target: host:mordordc
+  event_ids:
+  - ae6000cb-ad01-53fd-a2eb-7b086e48cc26
+  - 8384bf3a-334b-5b91-9c77-88a8bf0440c3
+  - f46e48c4-98af-587a-aa6d-58593552eb96
+  - f6b01189-5056-55a1-a005-414d5057cf9d
+  provenance: verified
+attack_paths:
+- edges:
+  - source: user:pgustavo
+    relation: executed
+    target: process:workstation5/grunthttp.exe:2064
+    event_ids:
+    - 73b1a453-e7d7-5222-8cda-7e3a8cc06a4b
+    provenance: verified
+  - source: process:workstation5/grunthttp.exe:2064
+    relation: connected_to
+    target: host:mordordc
+    event_ids:
+    - 73b1a453-e7d7-5222-8cda-7e3a8cc06a4b
+    provenance: verified
+techniques:
+- technique_id: T1003.006
+  event_ids:
+  - 8384bf3a-334b-5b91-9c77-88a8bf0440c3
+  - f46e48c4-98af-587a-aa6d-58593552eb96
+  - f6b01189-5056-55a1-a005-414d5057cf9d
+  provenance: verified
