@@ -1,0 +1,14 @@
+scenario_id: SYN-LOGIN-BENIGN
+description: A user mistypes a password twice, then logs in and works normally.
+malicious: false
+generator: brute_force_login
+seed: 101
+start: "2026-01-12T09:00:00+00:00"
+parameters:
+  user: alice.kumar
+  client_ip: 10.20.0.31
+  failures: 2
+  seconds_between_attempts: [5, 20]
+  then_succeeds: true
+  paths_after_login: [/api/orders, /api/profile]
+  background_users: [ben.osei, carla.ruiz, dev.shah]

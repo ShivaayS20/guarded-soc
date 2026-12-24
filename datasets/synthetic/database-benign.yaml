@@ -1,0 +1,14 @@
+scenario_id: SYN-DB-BENIGN
+description: The reporting service reads order tables in normal volumes.
+malicious: false
+generator: database_access
+seed: 201
+start: "2026-01-14T10:00:00+00:00"
+parameters:
+  service: orders-db
+  database: orders
+  db_user: svc_reporting
+  client_ip: 10.20.1.15
+  queries:
+    - {table: orders, operation: SELECT, rows: [20, 300], repeat: 8}
+    - {table: products, operation: SELECT, rows: [10, 100], repeat: 4}

@@ -1,0 +1,14 @@
+scenario_id: SYN-LOGIN-MALICIOUS
+description: An outside address guesses one user's password, logs in and exports customer data.
+malicious: true
+generator: brute_force_login
+seed: 102
+start: "2026-01-13T02:00:00+00:00"
+parameters:
+  user: alice.kumar
+  client_ip: 203.0.113.45
+  failures: 25
+  seconds_between_attempts: [0.5, 2]
+  then_succeeds: true
+  paths_after_login: [/api/admin/users, /api/customers/export]
+  background_users: [ben.osei, carla.ruiz, dev.shah]

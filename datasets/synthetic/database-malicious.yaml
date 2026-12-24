@@ -1,0 +1,16 @@
+scenario_id: SYN-DB-MALICIOUS
+description: The reporting account probes tables it does not use, then dumps customer card data.
+malicious: true
+generator: database_access
+seed: 202
+start: "2026-01-15T03:00:00+00:00"
+parameters:
+  service: orders-db
+  database: orders
+  db_user: svc_reporting
+  client_ip: 10.20.7.99
+  queries:
+    - {table: orders, operation: SELECT, rows: [20, 300], repeat: 2}
+    - {table: payroll, operation: SELECT, rows: [0, 0], outcome: denied}
+    - {table: customers, operation: SELECT, rows: [1, 5], repeat: 2}
+    - {table: customer_cards, operation: SELECT, rows: [40000, 60000], repeat: 3}
