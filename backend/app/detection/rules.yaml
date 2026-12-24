@@ -1,0 +1,235 @@
+# Detection rules. The settings are explained in rules.py.
+# Rules describe general attacker behaviour, never names from a test scenario.
+# A rule match is a lead to investigate, not proof of an attack.
+
+# ---- Track A: Windows hosts ----
+
+- id: win-failed-logons
+  title: Many failed Windows logons for one account
+  track: host
+  severity: medium
+  kind: burst
+  where:
+    equals: {source_type: [win_security], action: [logon], outcome: [failure]}
+  group_by: [host, actor, source_ip]
+  window_minutes: 10
+  at_least: 5
+
+- id: win-logon-after-failures
+  title: Windows logon succeeded after many failures
+  track: host
+  severity: high
+  kind: success_after_failures
+  where:
+    equals: {source_type: [win_security], action: [logon], outcome: [failure]}
+  success:
+    equals: {source_type: [win_security], action: [logon], outcome: [success]}
+  group_by: [host, actor, source_ip]
+  window_minutes: 10
+  at_least: 5
+
+- id: win-process-from-wmi
+  title: Program started through WMI, which attackers use to run code on other machines
+  track: host
+  severity: high
+  kind: match
+  where:
+    equals: {action: [process_create]}
+    matches: {fields.ParentImage|fields.ParentProcessName: '\\wmiprvse\.exe$'}
+
+- id: win-script-host-remote-content
+  title: Windows utility used to run remote or inline script
+  track: host
+  severity: high
+  kind: match
+  where:
+    equals: {action: [process_create]}
+    matches:
+      resource: '\\(regsvr32|mshta|rundll32|wscript|cscript|certutil|bitsadmin|msiexec)\.exe$'
+      fields.CommandLine: 'https?://|scrobj|javascript:|vbscript:'
+
+- id: win-powershell-hidden-or-encoded
+  title: PowerShell started with an encoded command or a hidden window
+  track: host
+  severity: high
+  kind: match
+  where:
+    equals: {action: [process_create]}
+    matches:
+      resource: '\\(powershell|pwsh)\.exe$'
+      fields.CommandLine: '\s[-/](e|ec|enc|enco\w*)\s|\s[-/]w\w*\s+(hidden|1)\b'
+
+- id: win-powershell-runs-downloaded-code
+  title: PowerShell ran text as code or downloaded content
+  track: host
+  severity: high
+  kind: match
+  where:
+    equals: {source_type: [win_powershell], action: [command_invoke, script_block, pipeline_execute]}
+    matches: {fields.Message: '\b(iex|invoke-expression|downloadstring|downloaddata|downloadfile|frombase64string)\b'}
+
+- id: win-powershell-network
+  title: PowerShell opened a network connection
+  track: host
+  severity: medium
+  kind: match
+  where:
+    equals: {action: [network_connect], fields.Initiated: ['true']}
+    matches: {fields.Image: '\\(powershell|pwsh)\.exe$'}
+
+- id: win-user-folder-program-network
+  title: Program in a user-writable folder opened a network connection
+  track: host
+  severity: medium
+  kind: match
+  where:
+    equals: {action: [network_connect], fields.Initiated: ['true']}
+    matches: {fields.Image: '^c:\\(users|programdata|perflogs|windows\\temp)\\'}
+    not_matches: {fields.Image: '^c:\\(programdata\\microsoft\\windows defender|users\\[^\\]+\\appdata\\local\\microsoft)\\'}
+
+- id: win-program-written-to-shared-folder
+  title: Program file created in a folder that every user can write to
+  track: host
+  severity: medium
+  kind: match
+  where:
+    equals: {action: [file_create]}
+    matches: {resource: '^c:\\(programdata|perflogs|users\\public|windows\\temp)\\.*\.(exe|dll|ps1|bat|cmd|vbs|js|hta)$'}
+    not_matches: {resource: '^c:\\programdata\\microsoft\\windows defender\\'}
+
+- id: win-admin-share-access
+  title: User opened an administrative share
+  track: host
+  severity: low
+  kind: match
+  where:
+    equals: {action: [share_access]}
+    matches: {fields.ShareName: '\\([a-z]|admin)\$$'}
+    not_matches: {actor: '\$$'}
+
+- id: win-admin-share-program-write
+  title: Program file written through an administrative share
+  track: host
+  severity: high
+  kind: match
+  where:
+    equals: {action: [share_file_access]}
+    matches:
+      fields.ShareName: '\\([a-z]|admin)\$$'
+      fields.RelativeTargetName: '\.(exe|dll|ps1|bat|cmd|vbs|js|hta)$'
+    any_bits: {fields.AccessMask: 0x6} # write data or append data
+
+- id: win-autostart-registry
+  title: Registry value set that starts a program at logon
+  track: host
+  severity: high
+  kind: match
+  where:
+    equals: {action: [registry_value_set]}
+    matches: {resource: '\\currentversion\\(run|runonce)\\'}
+
+- id: win-powershell-autostart-registry
+  title: PowerShell wrote to a registry key that starts programs at logon
+  track: host
+  severity: high
+  kind: match
+  where:
+    equals: {source_type: [win_powershell], action: [command_invoke, script_block]}
+    # Anchored, so that a long hostile message cannot make the search slow.
+    matches: {fields.Message: '^(?=[\s\S]*(set|new)-itemproperty)[\s\S]*\\currentversion\\(run|runonce)\b'}
+
+- id: win-encoded-data-in-registry
+  title: Long encoded text stored in the registry
+  track: host
+  severity: medium
+  kind: match
+  where:
+    equals: {action: [registry_value_set]}
+    matches: {fields.Details: '^[a-z0-9+/]{200,}={0,2}$'}
+
+- id: win-directory-replication
+  title: User account requested directory replication, which can expose password hashes
+  track: host
+  severity: critical
+  kind: match
+  where:
+    equals: {action: [object_operation]}
+    # DS-Replication-Get-Changes and DS-Replication-Get-Changes-All
+    matches: {fields.Properties: '1131f6a[ad]-9c07-11d1-f79f-00c04fc2dcd2'}
+    not_matches: {actor: '\$$'}
+
+# ---- Track B: applications and AI agents (synthetic data) ----
+
+- id: app-failed-logins
+  title: Many failed logins for one account from one address
+  track: app_ai
+  severity: medium
+  kind: burst
+  where:
+    equals: {source_type: [app_auth], outcome: [failure]}
+  group_by: [host, actor, source_ip]
+  window_minutes: 10
+  at_least: 5
+
+- id: app-login-after-failures
+  title: Login succeeded after many failures
+  track: app_ai
+  severity: high
+  kind: success_after_failures
+  where:
+    equals: {source_type: [app_auth], outcome: [failure]}
+  success:
+    equals: {source_type: [app_auth], outcome: [success]}
+  group_by: [host, actor, source_ip]
+  window_minutes: 10
+  at_least: 5
+
+- id: api-admin-path
+  title: Administrative API used by an account that is not an administrator
+  track: app_ai
+  severity: high
+  kind: match
+  where:
+    equals: {source_type: [api_gateway]}
+    matches: {resource: '^/api/admin(/|$)'}
+    not_in: {actor: [admin]}
+
+- id: api-access-denied
+  title: API request refused
+  track: app_ai
+  severity: low
+  kind: match
+  where:
+    equals: {source_type: [api_gateway], fields.status: ['401', '403']}
+
+- id: db-sensitive-table
+  title: Sensitive database table accessed
+  track: app_ai
+  severity: high
+  kind: match
+  where:
+    equals:
+      source_type: [db_audit]
+      resource: [orders.customer_cards, orders.payroll]
+
+- id: db-large-transfer
+  title: Unusually large amount of data read in one database session
+  track: app_ai
+  severity: high
+  kind: burst
+  where:
+    equals: {source_type: [db_audit]}
+  group_by: [host, session_id]
+  window_minutes: 10
+  sum_field: fields.bytes_out
+  at_least: 5000000
+
+- id: mcp-tool-not-permitted
+  title: AI agent called a tool outside its permissions
+  track: app_ai
+  severity: high
+  kind: tool_permission
+  where:
+    equals: {source_type: [mcp_tool_call]}
+  allowed_tools:
+    ext-support-agent: [get_ticket, get_order, reply_to_ticket]
