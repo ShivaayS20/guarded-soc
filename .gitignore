@@ -1,0 +1,8 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+datasets/raw/
+datasets/processed/
+node_modules/
