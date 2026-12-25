@@ -2,7 +2,7 @@
 
 A multi-agent security operations platform with runtime security enforcement for AI agents.
 
-**Status:** in development. Event ingestion, deterministic detection rules and an evaluation harness work. Incidents, agents, the gateway and the UI do not exist yet.
+**Status:** in development. Event ingestion, deterministic detection, correlation into incidents and an evaluation harness work. Risk scores, agents, the gateway and the UI do not exist yet.
 
 ## Setup
 
@@ -55,7 +55,18 @@ docker compose exec backend python scripts/ingest.py SDWIN-200806015757 SYN-LOGI
 
 Running this again adds nothing. Browse the events with `GET /events` at <http://localhost:8001/docs>.
 
+## Creating incidents
+
+Detect and correlate the development and synthetic scenarios, and store the incidents:
+
+```
+docker compose exec backend python scripts/correlate.py --all
+```
+
+Running this again changes nothing. There is no API for incidents yet.
+
 ## Documentation
 
 - `docs/architecture/ingestion.md`: how ingestion works
-- `docs/evaluation/README.md`: labels, the held-out split and how to measure detection
+- `docs/architecture/detection-correlation.md`: how events become incidents
+- `docs/evaluation/README.md`: labels, the held-out split, how to run an evaluation, and results

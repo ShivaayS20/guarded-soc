@@ -10,13 +10,15 @@ Check the labels:
 docker compose exec backend python -m app.evaluation.validate_labels
 ```
 
-Evaluate detection on the development scenarios:
+Evaluate detection and correlation on the development scenarios:
 
 ```
-docker compose exec backend python -m app.evaluation.harness detection --commit $(git describe --always --dirty)
+docker compose exec backend python -m app.evaluation.harness correlation --commit $(git describe --always --dirty)
 ```
 
-The command prints a table and stores one row in `evaluation_runs` with the code commit, the dataset version, the label type, and hashes of the rules and label files. A commit that ends in `-dirty` means the code had uncommitted changes, so do not quote that result.
+Use `detection` in place of `correlation` to evaluate the rules alone.
+
+The command stores one row in `evaluation_runs` with the code commit, the dataset version, the label type, and hashes of the settings and label files. It writes the report to `docs/evaluation/<run_id>.md`. A commit that ends in `-dirty` means the code had uncommitted changes, so do not quote that result.
 
 ## The split
 
@@ -65,22 +67,32 @@ An event counts as found if any rule points at it.
 
 A value that would need division by zero is shown as `n/a`, never as 0 or 1. Micro totals add up the counts of all scenarios. Macro averages give each scenario the same weight.
 
-## First detection result
+## How correlation is scored
 
-Development scenarios, 4 of 6 labelled, code `82a3b61`:
+A label describes one attack, so each scenario should give exactly one incident.
 
-| Scenario | TP | FP | FN | Precision | Recall |
-|---|---|---|---|---|---|
-| D1 Remote File Copy | 4 | 0 | 2 | 1.00 | 0.67 |
-| D2 Registry Run Keys | 6 | 0 | 1 | 1.00 | 0.86 |
-| D3 DCSync | 4 | 0 | 1 | 1.00 | 0.80 |
-| D4 SharpWMI Exec | 2 | 0 | 2 | 1.00 | 0.50 |
-| **Micro total** | 16 | 0 | 6 | 1.00 | 0.73 |
-| **Macro average** | | | | 1.00 | 0.71 |
+- **Incidents:** the incident with the most core events is matched to the attack and is a true positive. Every other incident is a false positive, even if it shows part of the same attack. An attack without an incident is a false negative.
+- **Incident events:** the events of the matched incident are scored like detected events. If no incident matches, every core event is missed.
 
-**This does not show that detection works in general.** The rules were written after studying these same four attacks, so the result is optimistic, and four scenarios are very few. The final held-out result is the meaningful one.
+## Why both averages are reported
 
-The missed events are mostly ordinary network logons with a valid account and a normal file-sharing connection. A rule for each of those would also flag everyday administration, so they are left to correlation, which comes next.
+The micro total follows scenarios with many events. The macro average counts every scenario equally, so it shows when a small scenario goes badly. A large difference between them means the results depend on the scenario.
+
+## Results on development scenarios
+
+Full report: [b0e04ae5](b0e04ae5-1ae8-48d2-81cb-75fdf086f72a.md), code `a76e062`, 6 of 6 scenarios.
+
+| Measure | TP | FP | FN | Micro precision | Micro recall | Macro recall |
+|---|---|---|---|---|---|---|
+| Detected events | 22 | 0 | 10 | 1.00 | 0.69 | 0.68 |
+| Incidents | 6 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| Incident events | 31 | 0 | 1 | 1.00 | 0.97 | 0.98 |
+
+**This does not show that the system works in general.** The rules were written with D1 to D4 in view and correlation with all six, so the results are optimistic. Each recording also holds only one attack, so wrongly joined attacks cannot show up here. The final held-out result is the meaningful one.
+
+The rules were not changed after D5 and D6 were labelled. On those two scenarios alone they found 6 of 10 core events with no false positive. This is the fairest detection figure so far, but it covers only two scenarios.
+
+The one event missing from the incidents is a PowerShell command in D2. Adding every command of that process would also add many records that the label leaves out.
 
 ## Limitations
 
