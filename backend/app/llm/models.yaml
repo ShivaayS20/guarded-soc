@@ -1,0 +1,12 @@
+# Model of each agent, and prices
+
+agents:
+  threat_investigator: gemini-3.5-flash-lite
+
+# USD per million tokens, checked 2026-12-24: https://ai.google.dev/gemini-api/docs/pricing
+# The free tier costs nothing. Output includes thinking tokens.
+prices:
+  gemini-3.5-flash-lite: {input: 0.30, cached_input: 0.03, output: 2.50}
+
+# Your own limit: https://aistudio.google.com/rate-limit
+requests_per_minute: 10

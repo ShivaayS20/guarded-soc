@@ -15,6 +15,13 @@ class Settings(BaseSettings):
     datasets_dir: Path = Path("/datasets")
     reports_dir: Path = Path("/reports")
 
+    # Only needed to run agents with a real model.
+    gemini_api_key: SecretStr | None = None
+    # Limits for one agent in one run.
+    agent_max_tool_calls: int = Field(default=15, ge=1)
+    agent_max_tokens: int = Field(default=300_000, ge=1_000)
+    agent_max_seconds: int = Field(default=300, ge=1)
+
     @property
     def rejects_dir(self) -> Path:
         return self.datasets_dir / "processed/rejects"

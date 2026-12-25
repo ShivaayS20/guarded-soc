@@ -9,6 +9,6 @@ argon2-cffi==25.1.0
 pyjwt==2.15.1
 networkx==3.7
 stix2==3.0.2
+httpx==0.29.0
 # tests
 pytest==9.2.0
-httpx==0.29.0
