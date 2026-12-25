@@ -16,7 +16,7 @@ Evaluate detection and correlation on the development scenarios:
 docker compose exec backend python -m app.evaluation.harness correlation --commit $(git describe --always --dirty)
 ```
 
-Use `graph` in place of `correlation` to evaluate relationships and attack paths, `techniques` to evaluate ATT&CK techniques, or `detection` to evaluate the rules alone.
+Use `graph` in place of `correlation` to evaluate relationships and attack paths, `techniques` to evaluate ATT&CK techniques, `investigator` to evaluate the Threat Investigator with the real model, or `detection` to evaluate the rules alone.
 
 The command stores one row in `evaluation_runs` with the code commit, the dataset version, the label type, and hashes of the settings and label files. It writes the report to `docs/evaluation/<run_id>.md`. A commit that ends in `-dirty` means the code had uncommitted changes, so do not quote that result.
 
@@ -89,6 +89,12 @@ This measures what the graph alone gives, without any judgement of what belongs 
 
 Every candidate is accepted, so this is a baseline too.
 
+## How the Threat Investigator is scored
+
+It investigates the stored incident of the scenario with the highest risk. The events that it calls relevant are compared with the core events. Supporting events are ignored, as in detection. An investigation that failed counts as finding nothing, and the report names the reason.
+
+Whether a sentence describes its events correctly is not checked. No scores are published yet. They follow when all agents exist.
+
 ## Why both averages are reported
 
 The micro total follows scenarios with many events. The macro average counts every scenario equally, so it shows when a small scenario goes badly. A large difference between them means the results depend on the scenario.
@@ -141,6 +147,7 @@ The unsupported-mapping rate is 0.00 (0 of 15).
 
 ## Limitations
 
+- The OTRF recordings are public. A model may have seen them or articles about them in its training.
 - The labels and the rules come from the same source, and the labels have had no independent review. Scores may be too favourable.
 - Each file is a short lab recording with little normal activity. False positive rates in a real network would be higher.
 - The held-out scenarios were ingested and counted earlier. Their attacks were not examined before the rules were written.

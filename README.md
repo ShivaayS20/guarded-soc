@@ -2,7 +2,7 @@
 
 A multi-agent security operations platform with runtime security enforcement for AI agents.
 
-**Status:** in development. Event ingestion, deterministic detection, correlation into incidents, risk scores, attack graphs with path search, MITRE ATT&CK lookup, login, an incident API and an evaluation harness work. Agents, the gateway and the UI do not exist yet.
+**Status:** in development. Event ingestion, deterministic detection, correlation into incidents, risk scores, attack graphs with path search, MITRE ATT&CK lookup, login, an incident API and an evaluation harness work. The first of four agents, the Threat Investigator, works through a first version of the gateway. The other agents, the full gateway and the UI do not exist yet.
 
 ## Setup
 
@@ -77,11 +77,33 @@ docker compose exec backend python scripts/correlate.py --all
 
 Running this again changes nothing. See them with `GET /incidents`, highest risk first, and their graphs with `GET /incidents/{id}/graph`.
 
+## Running the agent
+
+Register the agents, tools and policies. Repeat this after every change to `backend/app/policies/policies.yaml`:
+
+```
+docker compose exec backend python scripts/seed_gateway.py
+```
+
+The agent needs a key for Google Gemini from <https://aistudio.google.com>. Put it into `.env` as `GEMINI_API_KEY` and run `docker compose up -d`. **Google uses content from its free tier to improve its products, so never send real company logs.** Everything else works without a key.
+
+This lets the Threat Investigator work on the development scenarios and writes a report with scores and cost:
+
+```
+docker compose exec backend python -m app.evaluation.harness investigator --commit $(git describe --always --dirty)
+```
+
+## Security limits
+
+Agents reach protected data only through a gateway that checks and records every call. This protects against mistakes and against a misled model. It cannot stop malicious code inside the GuardedSOC process, because Python cannot make a module impossible to import. See `docs/architecture/gateway-boundary.md`.
+
 ## Documentation
 
 - `docs/architecture/ingestion.md`: how ingestion works
 - `docs/architecture/detection-correlation.md`: how events become incidents
 - `docs/architecture/attack-graph.md`: what the graph shows and what an edge needs as evidence
 - `docs/architecture/threat-intelligence.md`: MITRE ATT&CK data, and how evidence points to techniques
+- `docs/architecture/agents.md`: the agent, its limits, the model and its cost
+- `docs/architecture/gateway-boundary.md`: how agent tool calls are decided and recorded
 - `docs/architecture/risk-and-auth.md`: how incidents are scored, and how login works
 - `docs/evaluation/README.md`: labels, the held-out split, how to run an evaluation, and results
