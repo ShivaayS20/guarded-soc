@@ -1,0 +1,29 @@
+# Risk scoring settings. Explained in docs/architecture/risk-and-auth.md.
+# The weights are judgements, not measurements. They decide what to look at first.
+
+# Points for the most severe finding in the incident.
+finding_severity: {low: 10, medium: 25, high: 40, critical: 50}
+
+# Points for each affected user, host, service, database or AI agent after the first.
+affected_entities: {points_each: 5, max_points: 10}
+
+# Points for the most sensitive entity involved.
+sensitive_asset: {normal: 0, sensitive: 10, restricted: 15}
+
+# Points if one of these rules matched. They show use of rights the caller does not have.
+privilege_escalation:
+  points: 10
+  rules: [api-admin-path, mcp-tool-not-permitted]
+
+# The remaining 15 points are kept for attack-path and threat-intelligence evidence,
+# which do not exist yet. Until then no incident can score above 85.
+
+# Lowest score of each level. Anything lower is "low".
+levels: {medium: 25, high: 45, critical: 70}
+
+# Asset inventory: monitored things that matter more than others.
+asset_sensitivity:
+  host:
+    mordordc: restricted # domain controller: holds every password hash of the domain
+  database:
+    orders-db: restricted # holds customer cards and payroll

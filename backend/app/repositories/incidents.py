@@ -1,7 +1,8 @@
 from collections.abc import Iterable
+from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import ARRAY, Uuid, any_, delete, func, literal, select
+from sqlalchemy import ARRAY, Text, Uuid, any_, delete, func, literal, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -42,6 +43,77 @@ def add_entities(session: Session, entities: set[tuple[str, str]]) -> None:
     rows = [{"entity_type": kind, "name": name} for kind, name in sorted(entities)]
     if rows:
         session.execute(insert(Entity).on_conflict_do_nothing(), rows)
+
+
+def set_sensitivity(session: Session, inventory: dict[str, dict[str, str]]) -> None:
+    """Apply the asset inventory, given as {type: {name: sensitivity}}, to known entities."""
+    for kind, assets in inventory.items():
+        for name, sensitivity in assets.items():
+            session.execute(
+                update(Entity)
+                .where(Entity.entity_type == kind, Entity.name == name)
+                .where(Entity.sensitivity != sensitivity)
+                .values(sensitivity=sensitivity)
+            )
+
+
+def find_entities(session: Session, wanted: set[tuple[str, str]]) -> list[Entity]:
+    """Stored entities for (type, name) pairs, sorted by type and name."""
+    names = literal(sorted({name for _, name in wanted}), ARRAY(Text))
+    query = select(Entity).where(Entity.name == any_(names))
+    return [
+        entity
+        for entity in session.scalars(query.order_by(Entity.entity_type, Entity.name))
+        if (entity.entity_type, entity.name) in wanted
+    ]
+
+
+def incident_events(session: Session, incident_id: UUID) -> list[SecurityEvent]:
+    """All events of an incident, oldest first."""
+    query = (
+        select(SecurityEvent)
+        .join(IncidentEvent)
+        .where(IncidentEvent.incident_id == incident_id)
+        .order_by(SecurityEvent.timestamp, SecurityEvent.event_id)
+    )
+    return list(session.scalars(query))
+
+
+def list_incidents(
+    session: Session,
+    *,
+    status: str | None,
+    severity: str | None,
+    start: datetime | None,
+    end: datetime | None,
+    limit: int,
+    offset: int,
+) -> tuple[int, list[Incident]]:
+    """Return the total match count and one page, highest risk first.
+
+    An incident matches a time range if any part of it lies inside.
+    """
+    conditions = []
+    if status is not None:
+        conditions.append(Incident.status == status)
+    if severity is not None:
+        conditions.append(Incident.severity == severity)
+    if start is not None:
+        conditions.append(Incident.last_event_at >= start)
+    if end is not None:
+        conditions.append(Incident.first_event_at < end)
+    total = session.scalar(select(func.count()).select_from(Incident).where(*conditions))
+    page = (
+        select(Incident)
+        .where(*conditions)
+        # The ID breaks ties so that pages never overlap.
+        .order_by(
+            Incident.risk_score.desc().nulls_last(), Incident.last_event_at.desc(), Incident.id
+        )
+        .limit(limit)
+        .offset(offset)
+    )
+    return total, list(session.scalars(page))
 
 
 def scenario_events(session: Session, dataset_id: str) -> list[SecurityEvent]:

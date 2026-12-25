@@ -22,7 +22,7 @@ class Incident(Base):
     # Severity, score and factors stay empty until risk scoring runs.
     severity: Mapped[str | None] = mapped_column(String(16))
     risk_score: Mapped[int | None]
-    risk_factors: Mapped[list | None] = mapped_column(JSONB)
+    risk_factors: Mapped[list | None] = mapped_column(JSONB(none_as_null=True))
     first_event_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     last_event_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[CreatedAt]

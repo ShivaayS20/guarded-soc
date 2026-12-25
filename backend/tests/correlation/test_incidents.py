@@ -36,7 +36,8 @@ def test_incident_is_stored_with_events_and_entities(session):
 
     incident = session.scalars(select(Incident)).one()
     assert (incident.first_event_at, incident.last_event_at) == (START, last.timestamp)
-    assert (incident.status, incident.severity, incident.risk_score) == ("open", None, None)
+    # One high finding, and three users or hosts.
+    assert (incident.status, incident.severity, incident.risk_score) == ("open", "high", 50)
     assert set(session.scalars(select(IncidentEvent.event_id))) == {first.event_id, last.event_id}
     names = session.execute(select(Entity.entity_type, Entity.name)).all()
     assert set(names) == {("user", "ann"), ("host", "pc1"), ("host", "pc2")}
@@ -72,6 +73,8 @@ def test_new_event_that_connects_two_incidents_merges_them(session):
     [kept] = session.scalars(select(Incident).where(Incident.status == "open"))
     [merged] = session.scalars(select(Incident).where(Incident.status == "closed"))
     assert merged.title == f"Merged into incident {kept.id}"
+    assert (merged.risk_score, merged.severity) == (None, None)
+    assert session.scalar(select(func.count()).where(Incident.risk_factors.is_(None))) == 1
     links = session.scalars(select(IncidentEvent.incident_id)).all()
     assert links == [kept.id] * 3
     assert (kept.last_event_at - kept.first_event_at).seconds == 50 * 60
@@ -146,3 +149,29 @@ def test_command_refuses_a_held_out_scenario(monkeypatch):
     monkeypatch.setattr(sys, "argv", ["correlate.py", "SDWIN-200904032946"])
     with pytest.raises(SystemExit, match="held-out"):
         command.main()
+
+
+def test_everyday_activity_creates_no_incident(session):
+    """Things administrators and programs do all day, which look a little like attacks."""
+    everyday = [
+        {"action": "logon", "source_type": "win_security", "outcome": "success"},
+        {"action": "logon", "source_type": "win_security", "outcome": "failure"},
+        {"action": "process_create", "resource": r"C:\Windows\System32\cmd.exe"},
+        {
+            "action": "process_create",
+            "resource": r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe",
+            "fields": {"CommandLine": "powershell.exe -File backup.ps1"},
+        },
+        {
+            "action": "network_connect",
+            "resource": "203.0.113.9",
+            "fields": {"Image": r"C:\Program Files\Browser\browser.exe", "Initiated": "true"},
+        },
+        {"action": "registry_value_set", "resource": r"HKLM\Software\Vendor\Run"},
+        {"action": "file_create", "resource": r"C:\Users\ann\Documents\report.docx"},
+    ]
+    for minute, columns in enumerate(everyday):
+        session.add(make_event(minute, host="pc1", actor="ann", **columns))
+    session.flush()
+    assert create_incidents(session, "S1") == Counter()
+    assert session.scalar(select(func.count()).select_from(Incident)) == 0
