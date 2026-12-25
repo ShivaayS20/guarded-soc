@@ -16,7 +16,7 @@ Evaluate detection and correlation on the development scenarios:
 docker compose exec backend python -m app.evaluation.harness correlation --commit $(git describe --always --dirty)
 ```
 
-Use `graph` in place of `correlation` to evaluate relationships and attack paths, or `detection` to evaluate the rules alone.
+Use `graph` in place of `correlation` to evaluate relationships and attack paths, `techniques` to evaluate ATT&CK techniques, or `detection` to evaluate the rules alone.
 
 The command stores one row in `evaluation_runs` with the code commit, the dataset version, the label type, and hashes of the settings and label files. It writes the report to `docs/evaluation/<run_id>.md`. A commit that ends in `-dirty` means the code had uncommitted changes, so do not quote that result.
 
@@ -82,6 +82,13 @@ A label describes one attack, so each scenario should give exactly one incident.
 
 This measures what the graph alone gives, without any judgement of what belongs to the attack. It is the baseline for the agents that come later.
 
+## How techniques are scored
+
+- **Techniques:** the candidates that `map_evidence_to_techniques` proposes for all incidents of a scenario, compared with the verified techniques of the label. The ID must be the same. A parent technique does not count for its sub-technique.
+- **Unsupported-mapping rate:** the share of mapped techniques that cite no event of the label. A mapping can be wrong and still be supported, if it reads the right events in the wrong way.
+
+Every candidate is accepted, so this is a baseline too.
+
 ## Why both averages are reported
 
 The micro total follows scenarios with many events. The macro average counts every scenario equally, so it shows when a small scenario goes badly. A large difference between them means the results depend on the scenario.
@@ -117,9 +124,24 @@ The false confirmed-path rate is 0.57 (13 of 23).
 
 **The precision shows what the graph cannot do.** All 13 extra paths really happened. Most are logins and logons that the labels list as relationships but not as attack paths, or attack paths with a harmless helper program at the end. The graph cannot tell what matters. A filter for such paths would have raised the score, but it would have been written to match the labels.
 
+### ATT&CK techniques
+
+Full report: [0dabc34e](0dabc34e-f5cd-47f0-a12f-3180b17eade7.md), code `06327f6`, ATT&CK 20.2, 6 of 6 scenarios.
+
+| Measure | TP | FP | FN | Micro precision | Micro recall | Macro recall |
+|---|---|---|---|---|---|---|
+| Techniques | 14 | 1 | 1 | 0.93 | 0.93 | 0.92 |
+
+The unsupported-mapping rate is 0.00 (0 of 15).
+
+**These scores are close to a best case.** The hints were written with these labels in view. They cover what the detection rules and these six scenarios show. The held-out scenarios contain techniques without a hint, so the result there will be lower.
+
+- **Missed:** Web Protocols in D4. The program that contacted the attacker was stored in a Windows system folder, so no rule found it suspicious.
+- **Not in the label:** Fileless Storage in D2. Long encoded text was stored in the registry, which fits the technique. The label may be too strict here, but it was not changed to match the result.
+
 ## Limitations
 
 - The labels and the rules come from the same source, and the labels have had no independent review. Scores may be too favourable.
 - Each file is a short lab recording with little normal activity. False positive rates in a real network would be higher.
 - The held-out scenarios were ingested and counted earlier. Their attacks were not examined before the rules were written.
-- Two held-out scenarios (`SDWIN-200904032946` and `SDWIN-200806115603`) were labelled after `rules.yaml` and `correlation.yaml` were committed. The other two (`SDWIN-191027055035` and `SDWIN-200921001437`) were labelled after the graph code was committed as well. All four attacks are known since then, so the rules, the correlation settings, the way graphs are built and the path search with its limits must not change before the final evaluation. If they do, the change and its reason must be reported with the result.
+- Two held-out scenarios (`SDWIN-200904032946` and `SDWIN-200806115603`) were labelled after `rules.yaml` and `correlation.yaml` were committed. The other two (`SDWIN-191027055035` and `SDWIN-200921001437`) were labelled after the graph code was committed as well. All four attacks are known since then, so the rules, the correlation settings, the way graphs are built, the path search with its limits and `mapping.yaml` must not change before the final evaluation. If they do, the change and its reason must be reported with the result.

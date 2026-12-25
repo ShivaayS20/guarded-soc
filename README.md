@@ -2,7 +2,7 @@
 
 A multi-agent security operations platform with runtime security enforcement for AI agents.
 
-**Status:** in development. Event ingestion, deterministic detection, correlation into incidents, risk scores, attack graphs with path search, login, an incident API and an evaluation harness work. Agents, the gateway and the UI do not exist yet.
+**Status:** in development. Event ingestion, deterministic detection, correlation into incidents, risk scores, attack graphs with path search, MITRE ATT&CK lookup, login, an incident API and an evaluation harness work. Agents, the gateway and the UI do not exist yet.
 
 ## Setup
 
@@ -45,6 +45,12 @@ The scenarios come from [OTRF Security-Datasets](https://github.com/OTRF/Securit
 
 Synthetic application scenarios are defined in `datasets/synthetic/`.
 
+This downloads the official [MITRE ATT&CK](https://attack.mitre.org) data (55 MB), verifies it and loads it into the database:
+
+```
+docker compose exec backend python scripts/load_attack.py
+```
+
 ## Ingesting events
 
 Ingest every shortlisted OTRF scenario and all synthetic ones, and print the counts:
@@ -76,5 +82,6 @@ Running this again changes nothing. See them with `GET /incidents`, highest risk
 - `docs/architecture/ingestion.md`: how ingestion works
 - `docs/architecture/detection-correlation.md`: how events become incidents
 - `docs/architecture/attack-graph.md`: what the graph shows and what an edge needs as evidence
+- `docs/architecture/threat-intelligence.md`: MITRE ATT&CK data, and how evidence points to techniques
 - `docs/architecture/risk-and-auth.md`: how incidents are scored, and how login works
 - `docs/evaluation/README.md`: labels, the held-out split, how to run an evaluation, and results
