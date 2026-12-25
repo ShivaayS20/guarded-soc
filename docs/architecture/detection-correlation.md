@@ -1,6 +1,6 @@
 # Detection and correlation
 
-No LLM is involved, and the same events always give the same incidents.
+Risk scoring is described in [risk-and-auth.md](risk-and-auth.md). No LLM is involved, and the same events always give the same incidents.
 
 ```
 stored events -> detect() -> detections -> correlate() -> incidents -> database

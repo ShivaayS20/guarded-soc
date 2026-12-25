@@ -99,3 +99,4 @@ The one event missing from the incidents is a PowerShell command in D2. Adding e
 - The labels and the rules come from the same source, and the labels have had no independent review. Scores may be too favourable.
 - Each file is a short lab recording with little normal activity. False positive rates in a real network would be higher.
 - The held-out scenarios were ingested and counted earlier. Their attacks were not examined before the rules were written.
+- Two held-out scenarios (`SDWIN-200904032946` and `SDWIN-200806115603`) were labelled after `rules.yaml` and `correlation.yaml` were committed. Their attacks are known since then, so these settings must not change before the final evaluation. If they do, the change and its reason must be reported with the result.

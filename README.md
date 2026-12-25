@@ -2,13 +2,13 @@
 
 A multi-agent security operations platform with runtime security enforcement for AI agents.
 
-**Status:** in development. Event ingestion, deterministic detection, correlation into incidents and an evaluation harness work. Risk scores, agents, the gateway and the UI do not exist yet.
+**Status:** in development. Event ingestion, deterministic detection, correlation into incidents, risk scores, login, an incident API and an evaluation harness work. Agents, the gateway and the UI do not exist yet.
 
 ## Setup
 
 You need Docker with Docker Compose. Run these from the repository root.
 
-1. Copy `.env.example` to `.env` and set `POSTGRES_PASSWORD`.
+1. Copy `.env.example` to `.env`, change `POSTGRES_PASSWORD` and fill in the empty values.
 2. Start PostgreSQL and the API:
    ```
    docker compose up -d --build
@@ -17,7 +17,13 @@ You need Docker with Docker Compose. Run these from the repository root.
    ```
    docker compose exec backend alembic upgrade head
    ```
-4. Check <http://localhost:8001/health>. API docs are at <http://localhost:8001/docs>.
+4. Create the logins `analyst` and `admin` with the passwords from `.env`:
+   ```
+   docker compose run --rm seed-users
+   ```
+5. Check <http://localhost:8001/health>.
+
+To use the API, open <http://localhost:8001/docs>, call `POST /auth/login` and paste the `access_token` into **Authorize**.
 
 ## Tests
 
@@ -53,20 +59,21 @@ This took about 4 minutes on the development machine. To ingest only some, name 
 docker compose exec backend python scripts/ingest.py SDWIN-200806015757 SYN-LOGIN-MALICIOUS
 ```
 
-Running this again adds nothing. Browse the events with `GET /events` at <http://localhost:8001/docs>.
+Running this again adds nothing. Browse the events with `GET /events`.
 
 ## Creating incidents
 
-Detect and correlate the development and synthetic scenarios, and store the incidents:
+Detect, correlate and score the development and synthetic scenarios, and store the incidents:
 
 ```
 docker compose exec backend python scripts/correlate.py --all
 ```
 
-Running this again changes nothing. There is no API for incidents yet.
+Running this again changes nothing. See them with `GET /incidents`, highest risk first.
 
 ## Documentation
 
 - `docs/architecture/ingestion.md`: how ingestion works
 - `docs/architecture/detection-correlation.md`: how events become incidents
+- `docs/architecture/risk-and-auth.md`: how incidents are scored, and how login works
 - `docs/evaluation/README.md`: labels, the held-out split, how to run an evaluation, and results
