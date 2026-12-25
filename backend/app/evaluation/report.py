@@ -1,0 +1,111 @@
+"""Writes the report of one evaluation run as Markdown."""
+
+from pathlib import Path
+
+from app.models import EvaluationRun
+
+# The database does not keep the order of keys, so the report sets it.
+MEASURES = ("detected events", "incidents", "incident events")
+TRACKS = {"host": "Track A (public OTRF host data)", "app_ai": "Track B (synthetic data)"}
+
+
+def show(value: float | None) -> str:
+    return "n/a" if value is None else f"{value:.2f}"
+
+
+def table(header: list[str], rows: list[list]) -> str:
+    lines = [header, ["---"] * len(header), *rows]
+    return "\n".join("| " + " | ".join(str(cell) for cell in line) + " |" for line in lines)
+
+
+def _cells(scored: dict) -> list:
+    counts = [scored[name] for name in ("tp", "fp", "fn")]
+    return counts + [show(scored[name]) for name in ("precision", "recall", "f1")]
+
+
+def _measure_section(name: str, results: dict, scenario_ids: list[str]) -> str:
+    rows = [
+        [scenario_id, *_cells(results["per_scenario"][scenario_id]["measures"][name])]
+        for scenario_id in scenario_ids
+    ]
+    micro, macro = results["aggregates"][name]["micro"], results["aggregates"][name]["macro"]
+    averages = [show(macro[score]) for score in ("precision", "recall", "f1")]
+    rows += [["**Micro total**", *_cells(micro)], ["**Macro average**", "", "", "", *averages]]
+    header = ["Scenario", "TP", "FP", "FN", "Precision", "Recall", "F1"]
+    return f"### {name.capitalize()}\n\n{table(header, rows)}"
+
+
+def _details_section(results: dict, scenario_ids: list[str]) -> str:
+    rows = [
+        [
+            scenario_id,
+            name,
+            details["supporting_found"],
+            ", ".join(details["missed"]) or "none",
+            ", ".join(details["false_positives"]) or "none",
+        ]
+        for scenario_id in scenario_ids
+        for name in MEASURES
+        if (details := results["per_scenario"][scenario_id]["details"].get(name))
+    ]
+    header = ["Scenario", "Measure", "Supporting events found", "Missed", "False positives"]
+    return table(header, rows)
+
+
+def render(run: EvaluationRun) -> str:
+    results, count = run.results, len(run.scenario_ids)
+    excluded = [f"- `{name}`: {reason}" for name, reason in results["excluded"].items()]
+    split = run.split.replace("_", "-")
+    if run.split == "held_out":
+        caution = (
+            f"The held-out set contains {count} scenarios. A set this small (four or five "
+            "scenarios) cannot support claims about general effectiveness; these results describe "
+            "performance on these scenarios only."
+        )
+    else:
+        caution = (
+            "These are development scenarios. The rules and settings were written with knowledge "
+            "of them, so the results are optimistic and say nothing about unseen attacks."
+        )
+    hashes = run.configuration["settings"]
+    settings = [f"  - `{name}`: `{digest}`" for name, digest in hashes.items()]
+    parts = [
+        f"# Evaluation report: {run.module}",
+        f"Generated from `evaluation_runs` row `{run.id}`. Do not edit.",
+        f"**{caution}**",
+        "## Scenarios",
+        f"- Track: {TRACKS[run.track]}\n- Split: {split}\n- Complete scenarios used: {count}\n"
+        + ("- Excluded:\n  " + "\n  ".join(excluded) if excluded else "- Excluded: none"),
+        "## Results",
+        "Micro totals add up the counts of all scenarios and are the headline figures. Macro "
+        "averages give each scenario the same weight. `n/a` means the value is undefined. How "
+        "each measure is scored is explained in [README.md](README.md).",
+        *[
+            _measure_section(name, results, run.scenario_ids)
+            for name in MEASURES
+            if name in results["aggregates"]
+        ],
+        "## Missed and wrong events",
+        "Events are written as host/log/record number.",
+        _details_section(results, run.scenario_ids),
+        "## Not measured yet",
+        "Graph paths, ATT&CK techniques, response actions, agent results, end-to-end results and "
+        "cost are not part of this run, because those modules do not exist yet.",
+        "## Configuration",
+        f"- Run date: {run.created_at:%Y-%m-%d %H:%M} UTC\n- Code commit: `{run.code_commit}`\n"
+        f"- Dataset version: `{run.dataset_version}`\n- Label type: `{run.label_type}`\n"
+        "- Models and prompts: none, this module is deterministic\n- Settings (SHA-256):\n"
+        + "\n".join(settings),
+    ]
+    if "verified" in run.label_type:
+        parts.append(
+            "The labels and the rules come from the same source, and the labels have had no "
+            "independent review. Scores may be too favourable."
+        )
+    return "\n\n".join(parts) + "\n"
+
+
+def write_report(run: EvaluationRun, folder: Path) -> Path:
+    file = folder / f"{run.id}.md"
+    file.write_text(render(run), encoding="utf-8", newline="\n")
+    return file

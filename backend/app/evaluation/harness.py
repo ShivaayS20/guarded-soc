@@ -1,6 +1,6 @@
-"""Run a module against labelled scenarios and store the result.
+"""Run a module against labelled scenarios, store the result and write its report.
 
-    python -m app.evaluation.harness detection --commit $(git describe --always --dirty)
+    python -m app.evaluation.harness correlation --commit $(git describe --always --dirty)
 
 Development scenarios are used by default. Held-out scenarios need --final, which must not
 be used before the final evaluation.
@@ -12,15 +12,18 @@ import sys
 from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
+from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.database import SessionLocal
-from app.detection.engine import detect
+from app.correlation.correlate import SETTINGS_FILE, correlate, load_windows
+from app.detection.engine import Detection, detect
 from app.detection.rules import RULES_FILE, load_rules
-from app.evaluation.metrics import aggregate, compare
+from app.evaluation.metrics import aggregate, compare, scores
+from app.evaluation.report import write_report
 from app.evaluation.validate_labels import (
     completion_problems,
     event_problems,
@@ -35,34 +38,79 @@ class EvaluationRefused(Exception):
     pass
 
 
-def evaluate_detection(session: Session, label: ScenarioLabel) -> dict:
-    """Compare the events that rules point at with the labelled core events."""
+def _load_and_detect(
+    session: Session, label: ScenarioLabel
+) -> tuple[dict[UUID, SecurityEvent], list[Detection]]:
     query = select(SecurityEvent).where(SecurityEvent.dataset_id == label.scenario_id)
     events = {event.event_id: event for event in session.scalars(query)}
-    detections = detect(events.values(), load_rules())
-    found = {event_id for detection in detections for event_id in detection.event_ids}
+    return events, detect(events.values(), load_rules())
+
+
+def _records(events: dict[UUID, SecurityEvent], event_ids: set[UUID]) -> list[str]:
+    chosen = [events[event_id] for event_id in event_ids]
+    return sorted(f"{e.host}/{e.source_type}/{e.source_event_id}" for e in chosen)
+
+
+def _score_events(events: dict, found: set[UUID], label: ScenarioLabel) -> tuple[dict, dict]:
+    """Score found events against the core events. Also return the details to look into."""
     core, supporting = label.event_ids("core"), label.event_ids("supporting")
-
-    def records(event_ids: set) -> list[str]:
-        chosen = [events[event_id] for event_id in event_ids]
-        return sorted(f"{e.host}/{e.source_type}/{e.source_event_id}" for e in chosen)
-
-    return compare(found, core, supporting) | {
-        "events": len(events),
+    details = {
         "supporting_found": len(found & supporting),
-        "false_positive_records": records(found - core - supporting),
-        "missed_records": records(core - found),
+        "missed": _records(events, core - found),
+        "false_positives": _records(events, found - core - supporting),
+    }
+    return compare(found, core, supporting), details
+
+
+def _score_detection(events: dict, detections: list[Detection], label: ScenarioLabel) -> dict:
+    found = {event_id for detection in detections for event_id in detection.event_ids}
+    measure, details = _score_events(events, found, label)
+    return {
+        "events": len(events),
+        "measures": {"detected events": measure},
+        "details": {"detected events": details},
         "detections_by_rule": dict(Counter(detection.rule_id for detection in detections)),
     }
+
+
+def evaluate_detection(session: Session, label: ScenarioLabel) -> dict:
+    """Compare the events that rules point at with the labelled core events."""
+    return _score_detection(*_load_and_detect(session, label), label)
+
+
+def evaluate_correlation(session: Session, label: ScenarioLabel) -> dict:
+    """Score detection, the incidents, and the events of the incident that shows the attack.
+
+    A label describes one attack, so one incident is expected. The incident with the most core
+    events is matched to it. Every other incident is a false positive, including a second
+    incident about the same attack.
+    """
+    events, detections = _load_and_detect(session, label)
+    result = _score_detection(events, detections, label)
+    core = label.event_ids("core")
+    incidents = [
+        {event.event_id for event in incident.events}
+        for incident in correlate(events.values(), detections, load_windows())
+    ]
+    best = max(incidents, key=lambda incident: len(incident & core), default=set())
+    matched = int(bool(best & core))
+    measure, details = _score_events(events, best if matched else set(), label)
+    result["measures"] |= {
+        "incidents": scores(tp=matched, fp=len(incidents) - matched, fn=1 - matched),
+        "incident events": measure,
+    }
+    result["details"]["incident events"] = details
+    return result
 
 
 def file_hash(file: Path) -> str:
     return hashlib.sha256(file.read_bytes()).hexdigest()
 
 
-# Module name: (function that evaluates one scenario, settings file it depends on)
-MODULES: dict[str, tuple[Callable[[Session, ScenarioLabel], dict], Path]] = {
-    "detection": (evaluate_detection, RULES_FILE),
+# Module name: (function that evaluates one scenario, settings files it depends on)
+MODULES: dict[str, tuple[Callable[[Session, ScenarioLabel], dict], list[Path]]] = {
+    "detection": (evaluate_detection, [RULES_FILE]),
+    "correlation": (evaluate_correlation, [RULES_FILE, SETTINGS_FILE]),
 }
 
 
@@ -86,7 +134,7 @@ def run(
     final: bool = False,
 ) -> EvaluationRun:
     """Evaluate every complete scenario and add one evaluation_runs row. The caller commits."""
-    evaluate, settings_file = MODULES[module]
+    evaluate, settings_files = MODULES[module]
     split_name, scenario_ids = choose_scenarios(load_split(datasets_dir), requested or [], final)
     per_scenario, excluded, labels = {}, {}, []
     for scenario_id in scenario_ids:
@@ -103,6 +151,11 @@ def run(
 
     label_files = [datasets_dir / f"labels/{scenario_id}.yaml" for scenario_id in per_scenario]
     label_types = {event.provenance for label in labels for event in label.relevant_events}
+    rows = list(per_scenario.values())
+    aggregates = {
+        measure: aggregate(row["measures"][measure] for row in rows)
+        for measure in rows[0]["measures"]
+    }
     result = EvaluationRun(
         module=module,
         track="host",
@@ -112,42 +165,18 @@ def run(
         label_type=", ".join(sorted(label_types)),
         code_commit=commit,
         configuration={
-            settings_file.name: file_hash(settings_file),
+            "settings": {file.name: file_hash(file) for file in settings_files},
             "labels": {file.stem: file_hash(file) for file in label_files},
         },
         results={
             "per_scenario": per_scenario,
             "excluded": excluded,
-            **aggregate(per_scenario.values()),
+            "aggregates": aggregates,
         },
     )
     session.add(result)
     session.flush()
     return result
-
-
-def show(value: float | None) -> str:
-    return "n/a" if value is None else f"{value:.2f}"
-
-
-def print_run(result: EvaluationRun) -> None:
-    print(f"run {result.id}  module={result.module}  split={result.split}")
-    print(f"labels={result.label_type}  code={result.code_commit}")
-    print(f"{'scenario':<22}{'TP':>4}{'FP':>4}{'FN':>4}{'precision':>11}{'recall':>8}")
-    rows = [*result.results["per_scenario"].items(), ("micro total", result.results["micro"])]
-    for name, row in rows:
-        print(
-            f"{name:<22}{row['tp']:>4}{row['fp']:>4}{row['fn']:>4}"
-            f"{show(row['precision']):>11}{show(row['recall']):>8}"
-        )
-    macro = result.results["macro"]
-    print(f"{'macro average':<34}{show(macro['precision']):>11}{show(macro['recall']):>8}")
-    for scenario_id, row in result.results["per_scenario"].items():
-        print(f"\n{scenario_id}: {row['detections_by_rule']}")
-        print(f"  missed: {', '.join(row['missed_records']) or 'none'}")
-        print(f"  false positives: {', '.join(row['false_positive_records']) or 'none'}")
-    for scenario_id, reason in result.results["excluded"].items():
-        print(f"\nexcluded {scenario_id}: {reason}")
 
 
 def main() -> None:
@@ -158,6 +187,9 @@ def main() -> None:
     parser.add_argument("scenario_ids", nargs="*", help="default: the whole split")
     parser.add_argument("--commit", required=True, help="git commit of the code being evaluated")
     parser.add_argument("--final", action="store_true", help="use the held-out scenarios")
+    parser.add_argument(
+        "--reports-dir", type=Path, default=settings.reports_dir, help="where the report is written"
+    )
     args = parser.parse_args()
     with SessionLocal() as session:
         try:
@@ -172,7 +204,7 @@ def main() -> None:
         except EvaluationRefused as error:
             sys.exit(f"refused: {error}")
         session.commit()
-        print_run(result)
+        print(write_report(result, args.reports_dir))
 
 
 if __name__ == "__main__":

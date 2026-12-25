@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     database_url: str
     log_level: str = "INFO"
     datasets_dir: Path = Path("/datasets")
+    reports_dir: Path = Path("/reports")
 
     @property
     def rejects_dir(self) -> Path:

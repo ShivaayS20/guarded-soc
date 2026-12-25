@@ -25,6 +25,7 @@ services:
     volumes:
       - ./backend:/app
       - ./datasets:/datasets
+      - ./docs/evaluation:/reports
     depends_on:
       db:
         condition: service_healthy

@@ -12,7 +12,9 @@ from app.models import SecurityEvent
 RUN_KEY = r"HKLM\Software\Microsoft\Windows\CurrentVersion\Run\x"
 
 
-def add_event(session: Session, dataset_id: str, resource: str | None = None) -> SecurityEvent:
+def add_event(
+    session: Session, dataset_id: str, resource: str | None = None, host: str = "pc1"
+) -> SecurityEvent:
     event = SecurityEvent(
         event_id=uuid.uuid4(),
         source_event_id="1",
@@ -21,7 +23,7 @@ def add_event(session: Session, dataset_id: str, resource: str | None = None) ->
         source_type="sysmon",
         dataset_id=dataset_id,
         timestamp=datetime(2026, 1, 1, tzinfo=UTC),
-        host="pc1",
+        host=host,
         action="registry_value_set",
         resource=resource,
         raw_ref={},
