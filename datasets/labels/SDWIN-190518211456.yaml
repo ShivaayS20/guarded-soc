@@ -1,0 +1,481 @@
+scenario_id: SDWIN-190518211456
+status: complete
+dataset:
+  source: https://github.com/OTRF/Security-Datasets
+  version: d9d40ef123d2c87d5d3df28c96bcab4f0faccc87
+checked_against: original event records
+checked_on: 2026-12-24
+summary: From an Empire agent on WORKSTATION5, the attacker used PowerShell remoting as pgustavo to start
+  a hidden PowerShell process on WORKSTATION6. That process contacted the attacker's server and ran whoami.
+notes:
+- Sysmon has no process IDs in this recording. The IDs in entity names come from the matching Security
+  and firewall events.
+- The logon event does not contain the source address, so there is no logged_in_from relationship.
+- An Empire agent of another user (sbeavers) is named in the published attacker console output, but no
+  labelled event belongs to it.
+- 'Left out because they add no new fact: libraries loaded, registry and handle events, pipes, temporary
+  files, and the PowerShell records of each check-in.'
+- T1059.001, T1071.001 and T1033 are not listed by OTRF. They were added because the events show them.
+relevant_events:
+- event_id: a4c5d7ed-f8c8-5f24-8135-4b92245780cb
+  record: workstation5/win_powershell/63117
+  role: supporting
+  shows: The agent prepares a remote PowerShell session
+  provenance: verified
+- event_id: 5ddcffb9-9e23-5aa4-b44e-0d4230ac1ccc
+  record: workstation5/win_powershell/63118
+  role: supporting
+  shows: The agent prepares a remote PowerShell session
+  provenance: verified
+- event_id: 7e961ebf-a665-52ee-a78f-7f30cd187f91
+  record: workstation5/win_powershell/63119
+  role: supporting
+  shows: The agent prepares a remote PowerShell session
+  provenance: verified
+- event_id: 365bed7a-9dfd-5920-b9bf-308e305bf038
+  record: workstation5/win_powershell/63120
+  role: supporting
+  shows: The agent prepares a remote PowerShell session
+  provenance: verified
+- event_id: 9b6aa02d-d80b-5fce-9297-7fefa171606a
+  record: workstation5/sysmon/2272119
+  role: supporting
+  shows: WORKSTATION5 contacts the domain controller for Kerberos (port 88)
+  provenance: verified
+- event_id: f8ff2f30-d965-5bb4-b811-432f8e8ef1a6
+  record: workstation5/win_security/576128
+  role: supporting
+  shows: The firewall log on WORKSTATION5 shows the Kerberos connection
+  provenance: verified
+- event_id: 33a4790f-9092-5568-9002-ce755d80cf15
+  record: mordordc/win_security/1398046
+  role: supporting
+  shows: The firewall log on MORDORDC shows the Kerberos connection
+  provenance: verified
+- event_id: 342d9848-29a7-55f6-b51d-e131bdd28e6a
+  record: mordordc/win_security/1398047
+  role: supporting
+  shows: pgustavo gets a Kerberos ticket for WORKSTATION6 from 172.18.39.5
+  provenance: verified
+- event_id: 46e9013c-d429-512a-b147-c39f2bb3d684
+  record: workstation5/sysmon/2272124
+  role: core
+  shows: PowerShell on WORKSTATION5 connects to WORKSTATION6 on port 5985 (PowerShell remoting)
+  provenance: verified
+- event_id: 39e29eb5-e5bd-5e8b-972e-54f8afbb414d
+  record: workstation5/win_security/576133
+  role: supporting
+  shows: The firewall log on WORKSTATION5 shows the same connection
+  provenance: verified
+- event_id: 43b3a030-c570-50f4-b75e-6e1e4d9d8c1b
+  record: workstation6/win_security/738612
+  role: supporting
+  shows: The firewall log on WORKSTATION6 shows the same connection
+  provenance: verified
+- event_id: 04ed61fd-9866-5c21-8036-9e08d59a607b
+  record: workstation6/sysmon/3092506
+  role: supporting
+  shows: Sysmon on WORKSTATION6 shows the same connection
+  provenance: verified
+- event_id: f8a6107d-754e-5d83-a558-246507d256a5
+  record: workstation6/win_security/738613
+  role: supporting
+  shows: The new session receives administrator-level privileges
+  provenance: verified
+- event_id: 31020521-08a7-58b8-9f1e-c15a48e95499
+  record: workstation6/win_security/738614
+  role: core
+  shows: pgustavo logs on to WORKSTATION6 over the network
+  provenance: verified
+- event_id: 2cd11ae5-3579-5fb2-bb6a-956628db4ca9
+  record: workstation6/win_security/738615
+  role: supporting
+  shows: Group membership of the same logon
+  provenance: verified
+- event_id: e3c66802-cf11-509d-b17a-22235e435410
+  record: workstation6/sysmon/3092453
+  role: core
+  shows: The PowerShell remoting host starts on WORKSTATION6 as pgustavo
+  provenance: verified
+- event_id: acfcce39-af2d-5dc7-9e6c-5d5810443be3
+  record: workstation6/win_security/738641
+  role: supporting
+  shows: The Security log shows the same process start
+  provenance: verified
+- event_id: 50f14668-a4c5-5fa5-a99b-ac8d35754a39
+  record: workstation5/sysmon/2272127
+  role: supporting
+  shows: WORKSTATION5 opens another PowerShell remoting connection to WORKSTATION6
+  provenance: verified
+- event_id: 0f25158a-5b3b-581a-9381-b69202c49d24
+  record: workstation5/win_security/576137
+  role: supporting
+  shows: WORKSTATION5 opens another PowerShell remoting connection to WORKSTATION6 (firewall log)
+  provenance: verified
+- event_id: ab95de77-2ea5-5ae6-b60f-b7db4f895998
+  record: workstation6/win_security/738710
+  role: supporting
+  shows: WORKSTATION6 accepts the second connection (firewall log)
+  provenance: verified
+- event_id: 2c371c4a-e8dc-5e90-8806-1aa584c9b4de
+  record: workstation6/sysmon/3093011
+  role: supporting
+  shows: WORKSTATION6 accepts the second connection
+  provenance: verified
+- event_id: 02fc2436-4924-510a-8e5c-1b6050643392
+  record: workstation6/win_security/738711
+  role: supporting
+  shows: Privileges of the second logon
+  provenance: verified
+- event_id: 033fe933-2e96-56ea-93ac-f1dde0ee96f2
+  record: workstation6/win_security/738712
+  role: supporting
+  shows: Second network logon by pgustavo
+  provenance: verified
+- event_id: 213dcd8a-6c6d-54c1-a0b0-4a565205a594
+  record: workstation6/win_security/738713
+  role: supporting
+  shows: Group membership of the second logon
+  provenance: verified
+- event_id: 57caf0bd-cce4-5361-8afd-0c9e85db0c46
+  record: workstation5/win_powershell/63121
+  role: supporting
+  shows: The agent links the remote session to its activity
+  provenance: verified
+- event_id: e1327f99-81ab-5683-9e64-0aa8484ee56b
+  record: workstation5/win_powershell/63122
+  role: supporting
+  shows: The agent links the remote session to its activity
+  provenance: verified
+- event_id: 781688a1-7380-5a17-8a63-d93834486ef6
+  record: workstation5/sysmon/2272128
+  role: supporting
+  shows: WORKSTATION5 opens another PowerShell remoting connection to WORKSTATION6
+  provenance: verified
+- event_id: be2f23ae-7e12-5777-8c4a-51c7f6dcdae9
+  record: workstation5/win_security/576139
+  role: supporting
+  shows: WORKSTATION5 opens another PowerShell remoting connection to WORKSTATION6 (firewall log)
+  provenance: verified
+- event_id: 850b1e02-220a-569f-8048-4c525b4e026b
+  record: workstation6/win_security/738761
+  role: supporting
+  shows: WORKSTATION6 accepts the third connection (firewall log)
+  provenance: verified
+- event_id: 0f5a2e90-9403-5489-b86e-8d8ec5da136a
+  record: workstation6/sysmon/3093149
+  role: supporting
+  shows: WORKSTATION6 accepts the third connection
+  provenance: verified
+- event_id: 79015374-61a8-56dd-98d3-2297c8c6e517
+  record: workstation6/win_security/738762
+  role: supporting
+  shows: Privileges of the third logon
+  provenance: verified
+- event_id: 088a66f1-95dc-51d7-926a-00437ec85fa9
+  record: workstation6/win_security/738763
+  role: supporting
+  shows: Third network logon by pgustavo
+  provenance: verified
+- event_id: 3cdd1cbc-6a44-575f-b4c0-ece173457822
+  record: workstation6/win_security/738764
+  role: supporting
+  shows: Group membership of the third logon
+  provenance: verified
+- event_id: 4442f11e-7dd8-5e62-b780-194999ecbde1
+  record: workstation6/sysmon/3092580
+  role: core
+  shows: The remoting host starts hidden PowerShell with an encoded command
+  provenance: verified
+- event_id: 3a5ca979-bfcc-5401-8252-6881a099d191
+  record: workstation6/win_security/738766
+  role: supporting
+  shows: The Security log shows the same process start
+  provenance: verified
+- event_id: 93ba4e70-6009-5348-ab06-da73c63c9dad
+  record: workstation6/sysmon/3092739
+  role: supporting
+  shows: The new PowerShell gets a console host
+  provenance: verified
+- event_id: 3d3cd028-e9b7-57a9-8884-00f1987bfb08
+  record: workstation6/win_security/738840
+  role: supporting
+  shows: The Security log shows the console host
+  provenance: verified
+- event_id: 4d3e4262-8f46-5a56-b894-f5261c040cc0
+  record: workstation6/win_powershell/7095
+  role: supporting
+  shows: The decoded script runs
+  provenance: verified
+- event_id: 18b5ea46-2e76-5077-8472-468870f4569d
+  record: workstation6/sysmon/3093300
+  role: core
+  shows: The new PowerShell contacts 10.10.10.5 on port 80
+  provenance: verified
+- event_id: 43c50593-86fd-54b7-a165-db556d928179
+  record: workstation6/win_security/739058
+  role: supporting
+  shows: The firewall log shows the same connection
+  provenance: verified
+- event_id: 3c369434-4d9f-5dbd-a3ef-36a5ff66ebce
+  record: workstation6/win_powershell/7883
+  role: supporting
+  shows: Execution details of the script received from the server
+  provenance: verified
+- event_id: 9cf399d8-367e-5e27-ab03-2e65c705ff63
+  record: workstation6/win_powershell/7884
+  role: supporting
+  shows: Execution details of the script received from the server
+  provenance: verified
+- event_id: 332a78d2-9389-5ec1-a520-59ee5f5161d8
+  record: workstation6/win_powershell/7885
+  role: supporting
+  shows: Execution details of the script received from the server
+  provenance: verified
+- event_id: fc435557-7325-5a66-92db-a5c9de22e09c
+  record: workstation6/win_powershell/7886
+  role: supporting
+  shows: Execution details of the script received from the server
+  provenance: verified
+- event_id: b58802c6-9945-50e1-9f85-b186e1ec4756
+  record: workstation6/win_powershell/7887
+  role: supporting
+  shows: Execution details of the script received from the server
+  provenance: verified
+- event_id: 6a732508-4824-5aaf-9453-82a170827a03
+  record: workstation6/win_powershell/7888
+  role: supporting
+  shows: Execution details of the script received from the server
+  provenance: verified
+- event_id: 8ed21670-823e-5ccc-a803-12f885b0334b
+  record: workstation6/win_powershell/7889
+  role: supporting
+  shows: Execution details of the script received from the server
+  provenance: verified
+- event_id: b898bad7-4715-5509-85b4-ac9de773916e
+  record: workstation6/win_powershell/7890
+  role: supporting
+  shows: Execution details of the script received from the server
+  provenance: verified
+- event_id: 0d3ce0f2-7ce9-5469-a411-d90ece187831
+  record: workstation6/win_powershell/7891
+  role: supporting
+  shows: Execution details of the script received from the server
+  provenance: verified
+- event_id: 45bb9f67-303a-5dd1-a70f-d159e5cae2b3
+  record: workstation6/win_powershell/7892
+  role: supporting
+  shows: Execution details of the script received from the server
+  provenance: verified
+- event_id: 9dd74617-5821-5198-bf29-6f18d03968e7
+  record: workstation6/win_powershell/7893
+  role: supporting
+  shows: Execution details of the script received from the server
+  provenance: verified
+- event_id: 4fee4450-a0d5-5392-9c07-4350e8d2597d
+  record: workstation6/win_powershell/7894
+  role: supporting
+  shows: Execution details of the script received from the server
+  provenance: verified
+- event_id: 8f4a9885-3586-5564-8196-a3df28dc9b15
+  record: workstation6/win_powershell/7895
+  role: supporting
+  shows: Execution details of the script received from the server
+  provenance: verified
+- event_id: e7069804-c462-58ba-8646-ecbd6d0b7b7c
+  record: workstation6/win_powershell/7896
+  role: supporting
+  shows: Execution details of the script received from the server
+  provenance: verified
+- event_id: fdc64ae9-e5a0-5246-bfeb-4a186c685929
+  record: workstation6/win_powershell/7897
+  role: supporting
+  shows: Execution details of the script received from the server
+  provenance: verified
+- event_id: 57dedc09-b5a2-5c0a-bd70-c6f8da6c4cbd
+  record: workstation6/win_powershell/7898
+  role: supporting
+  shows: Execution details of the script received from the server
+  provenance: verified
+- event_id: 6ab0e9ce-2f02-5aef-b32c-9c730dee590e
+  record: workstation6/win_powershell/7899
+  role: supporting
+  shows: Execution details of the script received from the server
+  provenance: verified
+- event_id: eff9f02a-393c-5f26-accc-2e7441ec60ef
+  record: workstation6/win_powershell/7900
+  role: supporting
+  shows: Execution details of the script received from the server
+  provenance: verified
+- event_id: 88a785f6-7f7f-58a0-8f74-ff4d1e5d4451
+  record: workstation6/win_powershell/7901
+  role: supporting
+  shows: Execution details of the script received from the server
+  provenance: verified
+- event_id: 4eb9c5da-1fea-5bbe-a06d-e65542e8288c
+  record: workstation6/win_powershell/7110
+  role: supporting
+  shows: The agent reads the network configuration
+  provenance: verified
+- event_id: 386d679d-bc27-5d83-a4d3-25fe4adddcbf
+  record: workstation6/win_powershell/7111
+  role: supporting
+  shows: The agent reads the operating system details
+  provenance: verified
+- event_id: 0b01b6c9-b77a-5d53-a52a-9cda1d13e0ca
+  record: workstation6/win_powershell/7153
+  role: supporting
+  shows: The agent receives the command whoami
+  provenance: verified
+- event_id: 66bce944-bf4e-5b1d-83a5-afa4ead4370e
+  record: workstation6/win_powershell/7944
+  role: supporting
+  shows: Execution details of the same command
+  provenance: verified
+- event_id: 5308d855-d49d-57d6-aac5-59c546a0a14c
+  record: workstation6/sysmon/3093336
+  role: core
+  shows: The agent runs whoami.exe
+  provenance: verified
+- event_id: 4898c444-81ce-5c38-92aa-fde4939bbea6
+  record: workstation6/win_security/739104
+  role: supporting
+  shows: The Security log shows the same process start
+  provenance: verified
+- event_id: 62fcabc9-b16a-5cf2-a6fc-007c7801d101
+  record: workstation6/sysmon/3093365
+  role: supporting
+  shows: whoami.exe ends
+  provenance: verified
+- event_id: 18eae590-c5df-56d5-b4a0-905ce727b8c1
+  record: workstation6/win_security/739110
+  role: supporting
+  shows: The Security log shows whoami.exe ending
+  provenance: verified
+timeline:
+- 46e9013c-d429-512a-b147-c39f2bb3d684
+- 31020521-08a7-58b8-9f1e-c15a48e95499
+- e3c66802-cf11-509d-b17a-22235e435410
+- 4442f11e-7dd8-5e62-b780-194999ecbde1
+- 18b5ea46-2e76-5077-8472-468870f4569d
+- 5308d855-d49d-57d6-aac5-59c546a0a14c
+entities:
+- type: user
+  name: pgustavo
+  provenance: verified
+- type: host
+  name: workstation5
+  provenance: verified
+- type: host
+  name: workstation6
+  provenance: verified
+- type: process
+  name: workstation5/powershell.exe:6404
+  provenance: verified
+- type: process
+  name: workstation6/wsmprovhost.exe:9036
+  provenance: verified
+- type: process
+  name: workstation6/powershell.exe:10116
+  provenance: verified
+- type: process
+  name: workstation6/whoami.exe:3148
+  provenance: verified
+- type: ip
+  name: 10.10.10.5
+  provenance: verified
+relationships:
+- source: user:pgustavo
+  relation: executed
+  target: process:workstation5/powershell.exe:6404
+  event_ids:
+  - 46e9013c-d429-512a-b147-c39f2bb3d684
+  provenance: verified
+- source: process:workstation5/powershell.exe:6404
+  relation: connected_to
+  target: host:workstation6
+  event_ids:
+  - 46e9013c-d429-512a-b147-c39f2bb3d684
+  provenance: verified
+- source: user:pgustavo
+  relation: accessed
+  target: host:workstation6
+  event_ids:
+  - 31020521-08a7-58b8-9f1e-c15a48e95499
+  provenance: verified
+- source: user:pgustavo
+  relation: executed
+  target: process:workstation6/wsmprovhost.exe:9036
+  event_ids:
+  - e3c66802-cf11-509d-b17a-22235e435410
+  provenance: verified
+- source: process:workstation6/wsmprovhost.exe:9036
+  relation: executed
+  target: process:workstation6/powershell.exe:10116
+  event_ids:
+  - 4442f11e-7dd8-5e62-b780-194999ecbde1
+  provenance: verified
+- source: process:workstation6/powershell.exe:10116
+  relation: connected_to
+  target: ip:10.10.10.5
+  event_ids:
+  - 18b5ea46-2e76-5077-8472-468870f4569d
+  provenance: verified
+- source: process:workstation6/powershell.exe:10116
+  relation: executed
+  target: process:workstation6/whoami.exe:3148
+  event_ids:
+  - 5308d855-d49d-57d6-aac5-59c546a0a14c
+  provenance: verified
+attack_paths:
+- edges:
+  - source: user:pgustavo
+    relation: executed
+    target: process:workstation5/powershell.exe:6404
+    event_ids:
+    - 46e9013c-d429-512a-b147-c39f2bb3d684
+    provenance: verified
+  - source: process:workstation5/powershell.exe:6404
+    relation: connected_to
+    target: host:workstation6
+    event_ids:
+    - 46e9013c-d429-512a-b147-c39f2bb3d684
+    provenance: verified
+- edges:
+  - source: user:pgustavo
+    relation: executed
+    target: process:workstation6/wsmprovhost.exe:9036
+    event_ids:
+    - e3c66802-cf11-509d-b17a-22235e435410
+    provenance: verified
+  - source: process:workstation6/wsmprovhost.exe:9036
+    relation: executed
+    target: process:workstation6/powershell.exe:10116
+    event_ids:
+    - 4442f11e-7dd8-5e62-b780-194999ecbde1
+    provenance: verified
+  - source: process:workstation6/powershell.exe:10116
+    relation: connected_to
+    target: ip:10.10.10.5
+    event_ids:
+    - 18b5ea46-2e76-5077-8472-468870f4569d
+    provenance: verified
+techniques:
+- technique_id: T1021.006
+  event_ids:
+  - 46e9013c-d429-512a-b147-c39f2bb3d684
+  - e3c66802-cf11-509d-b17a-22235e435410
+  - 4442f11e-7dd8-5e62-b780-194999ecbde1
+  provenance: verified
+- technique_id: T1059.001
+  event_ids:
+  - 4442f11e-7dd8-5e62-b780-194999ecbde1
+  provenance: verified
+- technique_id: T1071.001
+  event_ids:
+  - 18b5ea46-2e76-5077-8472-468870f4569d
+  provenance: verified
+- technique_id: T1033
+  event_ids:
+  - 5308d855-d49d-57d6-aac5-59c546a0a14c
+  provenance: verified

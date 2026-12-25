@@ -1,0 +1,294 @@
+scenario_id: SDWIN-200721232741
+status: complete
+dataset:
+  source: https://github.com/OTRF/Security-Datasets
+  version: d9d40ef123d2c87d5d3df28c96bcab4f0faccc87
+checked_against: original event records
+checked_on: 2026-12-24
+summary: pgustavo's PowerShell console on WORKSTATION5 ran regsvr32.exe, which fetched a script from the
+  attacker's server. The script started a hidden PowerShell process that kept contacting the same server.
+notes:
+- Sysmon logs a connection up to a second after it happens, so the timeline follows cause and effect.
+- 'Left out because they add no new fact: libraries loaded, registry and handle events, temporary files,
+  and the PowerShell records of each connection.'
+- 'Left out as background: Windows Update, event forwarding and Content Delivery Manager activity.'
+- T1059.001 and T1071.001 are not listed by OTRF. They were added because the events show them.
+relevant_events:
+- event_id: 0fadc24d-a871-5ba4-94a3-83b1c4e018ba
+  record: workstation5/win_powershell/3089
+  role: supporting
+  shows: The regsvr32 command as typed in the PowerShell console
+  provenance: verified
+- event_id: 15db3094-72c9-5d0b-bdd7-352542da1b3c
+  record: workstation5/sysmon/1770557
+  role: core
+  shows: PowerShell starts regsvr32.exe with a script address on 10.10.10.5:8444
+  provenance: verified
+- event_id: 66cb8195-a7b3-5260-8869-7d34365a33af
+  record: workstation5/win_security/253299
+  role: supporting
+  shows: The Security log shows the same process start
+  provenance: verified
+- event_id: 3b0c1334-de10-5010-bd78-3eda3aee8809
+  record: workstation5/sysmon/1771166
+  role: core
+  shows: regsvr32.exe connects to 10.10.10.5 on port 8444
+  provenance: verified
+- event_id: 205e9fad-2abd-570e-83c8-c5ab8c63b252
+  record: workstation5/win_security/253310
+  role: supporting
+  shows: The firewall log shows the same connection
+  provenance: verified
+- event_id: 4bdea19f-2a45-5e6d-92c4-0022622b7ceb
+  record: workstation5/sysmon/1770674
+  role: core
+  shows: regsvr32.exe starts hidden PowerShell with an encoded command
+  provenance: verified
+- event_id: 567eb7ac-7e36-59b0-a6e1-1dda54dda713
+  record: workstation5/win_security/253331
+  role: supporting
+  shows: The Security log shows the same process start
+  provenance: verified
+- event_id: 46f26919-b866-5ee1-b8ad-8eea8ecbc436
+  record: workstation5/sysmon/1770682
+  role: supporting
+  shows: The new PowerShell gets a console host
+  provenance: verified
+- event_id: 6c6d9621-c8b2-5f0a-941a-e3fab4a82b42
+  record: workstation5/win_security/253337
+  role: supporting
+  shows: The Security log shows the console host
+  provenance: verified
+- event_id: bb8d111b-3254-519b-a73e-fba3de19da1a
+  record: workstation5/sysmon/1770685
+  role: supporting
+  shows: regsvr32.exe ends
+  provenance: verified
+- event_id: 3c92b3f7-5eb4-57c6-b9a4-819d8bf71623
+  record: workstation5/win_security/253338
+  role: supporting
+  shows: The Security log shows regsvr32.exe ending
+  provenance: verified
+- event_id: 9693ae47-2575-5e3b-b93d-9d8725026ddc
+  record: workstation5/win_security/253349
+  role: supporting
+  shows: The new PowerShell uses a sensitive privilege
+  provenance: verified
+- event_id: fbb2df79-e5e5-5c6a-b4e1-dc0f39524857
+  record: workstation5/win_security/253389
+  role: supporting
+  shows: The new PowerShell uses a sensitive privilege
+  provenance: verified
+- event_id: 8e5ebc76-685a-5fc7-8155-6110534cb8aa
+  record: workstation5/win_powershell/3096
+  role: supporting
+  shows: The decoded script runs
+  provenance: verified
+- event_id: 163fd47f-2e16-5a8e-8dec-4b8e421ef6d3
+  record: workstation5/win_powershell/2713
+  role: supporting
+  shows: Execution details of the decoded script
+  provenance: verified
+- event_id: 43b29d07-166e-5da5-aa2c-0bbb1fc0384b
+  record: workstation5/win_powershell/2715
+  role: supporting
+  shows: Execution details of the decoded script
+  provenance: verified
+- event_id: a6e010d9-a18f-59b4-b641-86872065ff65
+  record: workstation5/sysmon/1771349
+  role: core
+  shows: The new PowerShell contacts 10.10.10.5 on port 80 (first of 11 connections)
+  provenance: verified
+- event_id: 087084d9-33b3-51e8-9694-aebd0569bbab
+  record: workstation5/win_powershell/3110
+  role: supporting
+  shows: The agent reads the network configuration
+  provenance: verified
+- event_id: cfb6fd74-2e4f-5d57-ab4c-f3f76f03ed3d
+  record: workstation5/win_powershell/3111
+  role: supporting
+  shows: The agent reads the operating system details
+  provenance: verified
+- event_id: 5cac01f2-793e-5aed-8d9d-381718764330
+  record: workstation5/sysmon/1771352
+  role: supporting
+  shows: Another connection to 10.10.10.5
+  provenance: verified
+- event_id: bdbe57a2-7d4e-50b4-ac11-473e225865dc
+  record: workstation5/sysmon/1771355
+  role: supporting
+  shows: Another connection to 10.10.10.5
+  provenance: verified
+- event_id: 53967c67-bf09-5712-80f6-5ba3101c1660
+  record: workstation5/sysmon/1771380
+  role: supporting
+  shows: Another connection to 10.10.10.5
+  provenance: verified
+- event_id: e61a286b-ed32-54b9-8fe1-24cc0b5f247e
+  record: workstation5/sysmon/1771387
+  role: supporting
+  shows: Another connection to 10.10.10.5
+  provenance: verified
+- event_id: 33b3bd9a-7242-5e67-9eac-321463cf7c2b
+  record: workstation5/sysmon/1771391
+  role: supporting
+  shows: Another connection to 10.10.10.5
+  provenance: verified
+- event_id: 8121d0f5-d99e-5620-bd6a-c78b094b1eed
+  record: workstation5/sysmon/1771393
+  role: supporting
+  shows: Another connection to 10.10.10.5
+  provenance: verified
+- event_id: b87dea95-c9a8-52e0-86e2-4bd0d7770ae0
+  record: workstation5/sysmon/1771396
+  role: supporting
+  shows: Another connection to 10.10.10.5
+  provenance: verified
+- event_id: e89ed5d7-0834-590f-b83a-420e4b047a7e
+  record: workstation5/sysmon/1772032
+  role: supporting
+  shows: Another connection to 10.10.10.5
+  provenance: verified
+- event_id: ed8e14d6-9121-55b7-b3fb-920608ae874a
+  record: workstation5/win_security/253494
+  role: supporting
+  shows: The firewall log shows one of the connections to 10.10.10.5
+  provenance: verified
+- event_id: c4b4ab0f-1bdc-524d-bcde-e28cc00df616
+  record: workstation5/win_security/253515
+  role: supporting
+  shows: The firewall log shows one of the connections to 10.10.10.5
+  provenance: verified
+- event_id: cdd2f59b-7ec9-5320-9223-e222981cbe24
+  record: workstation5/win_security/253554
+  role: supporting
+  shows: The firewall log shows one of the connections to 10.10.10.5
+  provenance: verified
+- event_id: ec95bbdc-bba7-5495-8fb9-ebe40d82eaf3
+  record: workstation5/win_security/253558
+  role: supporting
+  shows: The firewall log shows one of the connections to 10.10.10.5
+  provenance: verified
+- event_id: 0201678d-f5c8-5945-a838-c38b20675c82
+  record: workstation5/win_security/253560
+  role: supporting
+  shows: The firewall log shows one of the connections to 10.10.10.5
+  provenance: verified
+- event_id: bc794f8e-0dba-5941-b5fa-cad49c4fee68
+  record: workstation5/win_security/253566
+  role: supporting
+  shows: The firewall log shows one of the connections to 10.10.10.5
+  provenance: verified
+- event_id: 5f962580-6b68-5a4c-bdfa-84379772e05c
+  record: workstation5/win_security/253568
+  role: supporting
+  shows: The firewall log shows one of the connections to 10.10.10.5
+  provenance: verified
+- event_id: edebaf87-38bd-5f29-88c5-7f206d404392
+  record: workstation5/win_security/253572
+  role: supporting
+  shows: The firewall log shows one of the connections to 10.10.10.5
+  provenance: verified
+- event_id: f8376211-b6a3-597e-abbc-97d6228087aa
+  record: workstation5/win_security/253587
+  role: supporting
+  shows: The firewall log shows one of the connections to 10.10.10.5
+  provenance: verified
+- event_id: 8a17558f-c627-5cfe-93bd-375eadbce41c
+  record: workstation5/win_security/253615
+  role: supporting
+  shows: The firewall log shows one of the connections to 10.10.10.5
+  provenance: verified
+timeline:
+- 15db3094-72c9-5d0b-bdd7-352542da1b3c
+- 3b0c1334-de10-5010-bd78-3eda3aee8809
+- 4bdea19f-2a45-5e6d-92c4-0022622b7ceb
+- a6e010d9-a18f-59b4-b641-86872065ff65
+entities:
+- type: user
+  name: pgustavo
+  provenance: verified
+- type: host
+  name: workstation5
+  provenance: verified
+- type: process
+  name: workstation5/regsvr32.exe:9384
+  provenance: verified
+- type: process
+  name: workstation5/powershell.exe:9076
+  provenance: verified
+- type: ip
+  name: 10.10.10.5
+  provenance: verified
+relationships:
+- source: user:pgustavo
+  relation: executed
+  target: process:workstation5/regsvr32.exe:9384
+  event_ids:
+  - 15db3094-72c9-5d0b-bdd7-352542da1b3c
+  provenance: verified
+- source: process:workstation5/regsvr32.exe:9384
+  relation: connected_to
+  target: ip:10.10.10.5
+  event_ids:
+  - 3b0c1334-de10-5010-bd78-3eda3aee8809
+  provenance: verified
+- source: process:workstation5/regsvr32.exe:9384
+  relation: executed
+  target: process:workstation5/powershell.exe:9076
+  event_ids:
+  - 4bdea19f-2a45-5e6d-92c4-0022622b7ceb
+  provenance: verified
+- source: process:workstation5/powershell.exe:9076
+  relation: connected_to
+  target: ip:10.10.10.5
+  event_ids:
+  - a6e010d9-a18f-59b4-b641-86872065ff65
+  provenance: verified
+attack_paths:
+- edges:
+  - source: user:pgustavo
+    relation: executed
+    target: process:workstation5/regsvr32.exe:9384
+    event_ids:
+    - 15db3094-72c9-5d0b-bdd7-352542da1b3c
+    provenance: verified
+  - source: process:workstation5/regsvr32.exe:9384
+    relation: executed
+    target: process:workstation5/powershell.exe:9076
+    event_ids:
+    - 4bdea19f-2a45-5e6d-92c4-0022622b7ceb
+    provenance: verified
+  - source: process:workstation5/powershell.exe:9076
+    relation: connected_to
+    target: ip:10.10.10.5
+    event_ids:
+    - a6e010d9-a18f-59b4-b641-86872065ff65
+    provenance: verified
+- edges:
+  - source: user:pgustavo
+    relation: executed
+    target: process:workstation5/regsvr32.exe:9384
+    event_ids:
+    - 15db3094-72c9-5d0b-bdd7-352542da1b3c
+    provenance: verified
+  - source: process:workstation5/regsvr32.exe:9384
+    relation: connected_to
+    target: ip:10.10.10.5
+    event_ids:
+    - 3b0c1334-de10-5010-bd78-3eda3aee8809
+    provenance: verified
+techniques:
+- technique_id: T1218.010
+  event_ids:
+  - 15db3094-72c9-5d0b-bdd7-352542da1b3c
+  - 3b0c1334-de10-5010-bd78-3eda3aee8809
+  provenance: verified
+- technique_id: T1059.001
+  event_ids:
+  - 4bdea19f-2a45-5e6d-92c4-0022622b7ceb
+  provenance: verified
+- technique_id: T1071.001
+  event_ids:
+  - a6e010d9-a18f-59b4-b641-86872065ff65
+  provenance: verified
