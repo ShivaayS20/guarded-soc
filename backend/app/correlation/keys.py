@@ -13,12 +13,17 @@ CONNECTIONS = {"network_connect", "connection_allowed"}
 Key = tuple
 
 
+def is_person(name: str) -> bool:
+    """False for Windows itself and machine accounts."""
+    return name not in BUILT_IN_ACCOUNTS and not name.endswith("$")
+
+
 def user(event: SecurityEvent) -> str | None:
     """The person, service account or AI agent; None for Windows itself and machine accounts."""
     if event.actor is None:
         return None
     name = event.actor.lower()
-    return None if name in BUILT_IN_ACCOUNTS or name.endswith("$") else name
+    return name if is_person(name) else None
 
 
 def session(event: SecurityEvent) -> str | None:
@@ -47,6 +52,18 @@ def connection(event: SecurityEvent) -> Key | None:
     """Client address and port. Logons, share access and connection events all record it."""
     port = clean_int(event.source_fields.get("IpPort") or event.source_fields.get("SourcePort"))
     return (event.source_ip, port) if port and is_address(event.source_ip) else None
+
+
+def route(event: SecurityEvent) -> Key | None:
+    """Both ends of a network connection: (address, port, address, port)."""
+    fields = event.source_fields
+    ports = (
+        clean_int(fields.get("SourcePort")),
+        clean_int(fields.get("DestinationPort") or fields.get("DestPort")),
+    )
+    if None in ports or not (is_address(event.source_ip) and is_address(event.resource)):
+        return None
+    return event.source_ip, ports[0], event.resource, ports[1]
 
 
 def _process_keys(event: SecurityEvent, pid: object, guid: object) -> set[Key]:

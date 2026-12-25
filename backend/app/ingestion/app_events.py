@@ -29,7 +29,10 @@ def parse_api_gateway(record: dict) -> ParsedEvent:
 
 def parse_app_auth(record: dict) -> ParsedEvent:
     return ParsedEvent(
-        **_common(record), actor=clean(record.get("user")), action="login", category="authentication"
+        **_common(record),
+        actor=clean(record.get("user")),
+        action="login",
+        category="authentication",
     )
 
 

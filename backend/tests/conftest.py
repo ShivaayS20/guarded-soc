@@ -1,3 +1,4 @@
+import os
 from collections.abc import Iterator
 
 import pytest
@@ -28,7 +29,8 @@ def make_database() -> Iterator:
 
     def make(suffix: str) -> str:
         url = make_url(settings.database_url)
-        name = f"{url.database}_test_{suffix}"
+        # Set TEST_RUN to different values to run groups of tests at the same time.
+        name = f"{url.database}_test_{suffix}{os.environ.get('TEST_RUN', '')}"
         with admin.connect() as connection:
             connection.execute(text(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'))
             connection.execute(text(f'CREATE DATABASE "{name}"'))
