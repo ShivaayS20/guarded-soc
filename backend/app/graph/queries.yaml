@@ -1,0 +1,10 @@
+# Limits for the path search
+
+# Longest path, in steps
+max_depth: 8
+
+# Most paths returned
+max_paths: 50
+
+# Most partial paths tried, so the search always ends quickly
+max_steps: 50000
