@@ -1,4 +1,4 @@
-"""Saving graphs and loading them again."""
+"""Saving graphs, loading them again, and the API."""
 
 import uuid
 
@@ -126,3 +126,27 @@ def test_merged_incident_keeps_no_graph(session):
     assert session.scalar(count.where(EntityRelationship.incident_id == closed.id)) == 0
     [(_, _, edge)] = load_graph(session, kept.id).edges(data=True)
     assert len(edge["event_ids"]) == 3
+
+
+def test_api_returns_the_graph(analyst_client, session, incident):
+    response = analyst_client.get(f"/incidents/{incident.id}/graph")
+    assert response.status_code == 200
+    graph = response.json()
+    nodes = {node["id"]: node for node in graph["nodes"]}
+    assert nodes["database:orders-db"] == {
+        "id": "database:orders-db",
+        "entity_type": "database",
+        "name": "orders-db",
+        "sensitivity": "restricted",
+        "suspicious": True,
+    }
+    known = {str(event.event_id) for event in incident_events(session, incident.id)}
+    for edge in graph["edges"]:
+        assert edge["source"] in nodes and edge["target"] in nodes
+        assert edge["evidence_status"] == "confirmed"
+        assert edge["event_ids"] and set(edge["event_ids"]) <= known
+
+
+def test_api_needs_a_token_and_a_known_incident(client, analyst_client, incident):
+    assert client.get(f"/incidents/{incident.id}/graph").status_code == 401
+    assert analyst_client.get(f"/incidents/{uuid.uuid4()}/graph").status_code == 404

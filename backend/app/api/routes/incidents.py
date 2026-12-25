@@ -7,8 +7,10 @@ from pydantic import AwareDatetime
 from app.api.dependencies import UNAUTHENTICATED, Limit, Offset, SessionDep, current_user
 from app.correlation.entities import entities_in
 from app.detection.risk import Severity
+from app.graph.store import load_graph
 from app.models import Incident
 from app.repositories import incidents as repository
+from app.schemas.graph import GraphOut
 from app.schemas.incidents import IncidentDetails, IncidentOut, IncidentPage, IncidentStatus
 
 router = APIRouter(
@@ -65,3 +67,11 @@ def get_incident(
         event_total=len(events),
         events=events[event_offset : event_offset + event_limit],
     )
+
+
+@router.get("/{incident_id}/graph", responses={404: {"description": "Unknown incident"}})
+def get_incident_graph(incident_id: uuid.UUID, session: SessionDep) -> GraphOut:
+    """Return the attack graph of one incident. Every confirmed edge names its events."""
+    if session.get(Incident, incident_id) is None:
+        raise HTTPException(404, "Unknown incident")
+    return GraphOut.from_graph(load_graph(session, incident_id))
