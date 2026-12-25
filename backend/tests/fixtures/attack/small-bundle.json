@@ -1,0 +1,1606 @@
+{
+ "type": "bundle",
+ "id": "bundle--5e471e1a-0c5a-4b0e-9d1e-7a3f6c2b8d90",
+ "objects": [
+  {
+   "type": "x-mitre-collection",
+   "id": "x-mitre-collection--1f5f1533-f617-4ca8-9ab4-6a02367fa019",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "name": "Enterprise ATT&CK",
+   "x_mitre_version": "20.2",
+   "description": "ATT&CK for Enterprise provides a knowledge base of real-world adversary behavior targeting traditional enterprise networks.",
+   "created": "2018-01-17T12:56:55.080Z",
+   "modified": "2026-12-23T17:20:18.575Z",
+   "x_mitre_contents": [],
+   "spec_version": "2.1"
+  },
+  {
+   "type": "x-mitre-tactic",
+   "spec_version": "2.1",
+   "id": "x-mitre-tactic--2558fd61-8c75-4730-94c4-11926db2a263",
+   "created": "2018-10-17T00:14:20.652Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/tactics/TA0006",
+     "external_id": "TA0006"
+    }
+   ],
+   "modified": "2025-04-25T14:45:32.408Z",
+   "name": "Credential Access",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.2.0",
+   "x_mitre_shortname": "credential-access"
+  },
+  {
+   "type": "x-mitre-tactic",
+   "spec_version": "2.1",
+   "id": "x-mitre-tactic--43c49635-f2fa-44f2-92b9-0ee980bbf4ef",
+   "created": "2026-04-14T22:53:16.228Z",
+   "revoked": false,
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/tactics/TA0112",
+     "external_id": "TA0112"
+    }
+   ],
+   "modified": "2026-05-12T15:12:00.780Z",
+   "name": "Defense Impairment",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_shortname": "defense-impairment"
+  },
+  {
+   "type": "x-mitre-tactic",
+   "spec_version": "2.1",
+   "id": "x-mitre-tactic--4ca45d45-df4d-4613-8980-bac22d278fa5",
+   "created": "2018-10-17T00:14:20.652Z",
+   "revoked": false,
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/tactics/TA0002",
+     "external_id": "TA0002"
+    }
+   ],
+   "modified": "2026-09-22T00:15:39.144Z",
+   "name": "Execution",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_version": "1.1",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_shortname": "execution"
+  },
+  {
+   "type": "x-mitre-tactic",
+   "spec_version": "2.1",
+   "id": "x-mitre-tactic--5569339b-94c2-49ee-afb3-2222936582c8",
+   "created": "2019-03-14T18:44:44.639Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/tactics/TA0040",
+     "external_id": "TA0040"
+    }
+   ],
+   "modified": "2025-04-25T14:45:33.130Z",
+   "name": "Impact",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.2.0",
+   "x_mitre_shortname": "impact"
+  },
+  {
+   "type": "x-mitre-tactic",
+   "spec_version": "2.1",
+   "id": "x-mitre-tactic--5bc1d813-693e-4823-9961-abf9af4b0e92",
+   "created": "2018-10-17T00:14:20.652Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/tactics/TA0003",
+     "external_id": "TA0003"
+    }
+   ],
+   "modified": "2025-04-25T14:45:33.492Z",
+   "name": "Persistence",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.2.0",
+   "x_mitre_shortname": "persistence"
+  },
+  {
+   "type": "x-mitre-tactic",
+   "spec_version": "2.1",
+   "id": "x-mitre-tactic--5e29b093-294e-49e9-a803-dab3d73b77dd",
+   "created": "2018-10-17T00:14:20.652Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/tactics/TA0004",
+     "external_id": "TA0004"
+    }
+   ],
+   "modified": "2025-04-25T14:45:33.853Z",
+   "name": "Privilege Escalation",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.2.0",
+   "x_mitre_shortname": "privilege-escalation"
+  },
+  {
+   "type": "x-mitre-tactic",
+   "spec_version": "2.1",
+   "id": "x-mitre-tactic--7141578b-e50b-4dcc-bfa4-08a8dd689e9e",
+   "created": "2018-10-17T00:14:20.652Z",
+   "revoked": false,
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/tactics/TA0008",
+     "external_id": "TA0008"
+    }
+   ],
+   "modified": "2025-08-11T19:25:08.016Z",
+   "name": "Lateral Movement",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_version": "1.1",
+   "x_mitre_attack_spec_version": "3.2.0",
+   "x_mitre_shortname": "lateral-movement"
+  },
+  {
+   "type": "x-mitre-tactic",
+   "spec_version": "2.1",
+   "id": "x-mitre-tactic--78b23412-0651-46d7-a540-170a1ce8bd5a",
+   "created": "2018-10-17T00:14:20.652Z",
+   "revoked": false,
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/tactics/TA0005",
+     "external_id": "TA0005"
+    }
+   ],
+   "modified": "2026-05-12T15:12:00.780Z",
+   "name": "Stealth",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_shortname": "stealth"
+  },
+  {
+   "type": "x-mitre-tactic",
+   "spec_version": "2.1",
+   "id": "x-mitre-tactic--9a4e74ab-5008-408c-84bf-a10dfbc53462",
+   "created": "2018-10-17T00:14:20.652Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/tactics/TA0010",
+     "external_id": "TA0010"
+    }
+   ],
+   "modified": "2025-04-25T14:45:34.933Z",
+   "name": "Exfiltration",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.2.0",
+   "x_mitre_shortname": "exfiltration"
+  },
+  {
+   "type": "x-mitre-tactic",
+   "spec_version": "2.1",
+   "id": "x-mitre-tactic--c17c5845-175e-4421-9713-829d0573dbc9",
+   "created": "2018-10-17T00:14:20.652Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/tactics/TA0007",
+     "external_id": "TA0007"
+    }
+   ],
+   "modified": "2025-04-25T14:45:35.302Z",
+   "name": "Discovery",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.2.0",
+   "x_mitre_shortname": "discovery"
+  },
+  {
+   "modified": "2024-09-05T18:27:09.070Z",
+   "name": "Collection",
+   "x_mitre_deprecated": false,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_version": "1.1",
+   "x_mitre_shortname": "collection",
+   "type": "x-mitre-tactic",
+   "spec_version": "2.1",
+   "id": "x-mitre-tactic--d108ce10-2419-4cf9-a774-46161d6c6cfe",
+   "created": "2018-10-17T00:14:20.652Z",
+   "revoked": false,
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/tactics/TA0009",
+     "external_id": "TA0009"
+    }
+   ],
+   "x_mitre_attack_spec_version": "3.2.0",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5"
+  },
+  {
+   "type": "x-mitre-tactic",
+   "spec_version": "2.1",
+   "id": "x-mitre-tactic--d679bca2-e57d-4935-8650-8031c87a4400",
+   "created": "2020-09-30T16:11:59.650Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/tactics/TA0042",
+     "external_id": "TA0042"
+    }
+   ],
+   "modified": "2025-04-25T14:45:35.841Z",
+   "name": "Resource Development",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.2.0",
+   "x_mitre_shortname": "resource-development"
+  },
+  {
+   "type": "x-mitre-tactic",
+   "spec_version": "2.1",
+   "id": "x-mitre-tactic--daa4cbb1-b4f4-4723-a824-7f1efd6e0592",
+   "created": "2020-10-02T14:48:41.809Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/tactics/TA0043",
+     "external_id": "TA0043"
+    }
+   ],
+   "modified": "2025-04-25T14:45:36.201Z",
+   "name": "Reconnaissance",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.2.0",
+   "x_mitre_shortname": "reconnaissance"
+  },
+  {
+   "type": "x-mitre-tactic",
+   "spec_version": "2.1",
+   "id": "x-mitre-tactic--f72804c5-f15a-449e-a5da-2eecd181f813",
+   "created": "2018-10-17T00:14:20.652Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/tactics/TA0011",
+     "external_id": "TA0011"
+    }
+   ],
+   "modified": "2025-04-25T14:45:36.561Z",
+   "name": "Command and Control",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.2.0",
+   "x_mitre_shortname": "command-and-control"
+  },
+  {
+   "type": "x-mitre-tactic",
+   "spec_version": "2.1",
+   "id": "x-mitre-tactic--ffd5bcee-6e16-4dd2-8eca-7b3beedf33ca",
+   "created": "2018-10-17T00:14:20.652Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/tactics/TA0001",
+     "external_id": "TA0001"
+    }
+   ],
+   "modified": "2025-04-25T14:45:36.917Z",
+   "name": "Initial Access",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.2.0",
+   "x_mitre_shortname": "initial-access"
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--b17a1a56-e99c-403c-8948-561df0cffe81",
+   "created": "2017-05-31T21:31:00.645Z",
+   "revoked": false,
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/techniques/T1078",
+     "external_id": "T1078"
+    }
+   ],
+   "modified": "2026-05-12T15:12:00.707Z",
+   "name": "Valid Accounts",
+   "description": "Adversaries may obtain and abuse credentials of existing accounts as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion. Compromised credentials may be used to bypass access controls placed on various resources on systems within the network and may even be used for persistent access to remote systems and externally available services, such as VPNs, Outlook Web Access, network devices, and remote desktop.(Citation: volexity_0day_sophos_FW) Compromised credentials may also grant an adversary increased privilege to specific systems or access to restricted areas of the network. Adversaries may choose not to use malware or tools in conjunction with the legitimate access those credentials provide to make it harder to detect their presence.",
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "mitre-attack",
+     "phase_name": "stealth"
+    },
+    {
+     "kill_chain_name": "mitre-attack",
+     "phase_name": "persistence"
+    },
+    {
+     "kill_chain_name": "mitre-attack",
+     "phase_name": "privilege-escalation"
+    },
+    {
+     "kill_chain_name": "mitre-attack",
+     "phase_name": "initial-access"
+    }
+   ],
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_deprecated": false,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_is_subtechnique": false,
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_platforms": [
+    "Containers",
+    "ESXi",
+    "IaaS",
+    "Identity Provider",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Office Suite",
+    "SaaS",
+    "Windows"
+   ],
+   "x_mitre_version": "3.0"
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--c3d4bdd9-2cfe-4a80-9d0c-07a29ecdce8f",
+   "created": "2020-03-13T20:21:54.758Z",
+   "revoked": false,
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/techniques/T1078/002",
+     "external_id": "T1078.002"
+    }
+   ],
+   "modified": "2026-05-12T15:12:00.714Z",
+   "name": "Domain Accounts",
+   "description": "Adversaries may obtain and abuse credentials of a domain account as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion.(Citation: TechNet Credential Theft) Domain accounts are those managed by Active Directory Domain Services where access and permissions are configured across systems and services that are part of that domain. Domain accounts can cover users, administrators, and services.(Citation: Microsoft AD Accounts)",
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "mitre-attack",
+     "phase_name": "stealth"
+    },
+    {
+     "kill_chain_name": "mitre-attack",
+     "phase_name": "persistence"
+    },
+    {
+     "kill_chain_name": "mitre-attack",
+     "phase_name": "privilege-escalation"
+    },
+    {
+     "kill_chain_name": "mitre-attack",
+     "phase_name": "initial-access"
+    }
+   ],
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_deprecated": false,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_is_subtechnique": true,
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_platforms": [
+    "ESXi",
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "x_mitre_version": "2.0"
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--a93494bb-4b80-4ea1-8695-3236a49916fd",
+   "created": "2017-05-31T21:31:22.767Z",
+   "revoked": false,
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/techniques/T1110",
+     "external_id": "T1110"
+    }
+   ],
+   "modified": "2026-11-03T21:47:10.515Z",
+   "name": "Brute Force",
+   "description": "Adversaries may use brute force techniques to gain access to accounts when passwords are unknown or when password hashes are obtained.(Citation: TrendMicro Pawn Storm Dec 2020) Without knowledge of the password for an account or set of accounts, an adversary may systematically guess the password using a repetitive or iterative mechanism.(Citation: Dragos Crashoverride 2018) Brute forcing passwords can take place via interaction with a service that will check the validity of those credentials or offline against previously acquired credential data, such as password hashes.",
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "mitre-attack",
+     "phase_name": "credential-access"
+    }
+   ],
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_deprecated": false,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_is_subtechnique": false,
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_platforms": [
+    "Containers",
+    "ESXi",
+    "IaaS",
+    "Identity Provider",
+    "Linux",
+    "macOS",
+    "Network Devices",
+    "Office Suite",
+    "SaaS",
+    "Windows"
+   ],
+   "x_mitre_version": "2.8"
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--1ecb2399-e8ba-4f6b-8ba7-5c27d49405cf",
+   "created": "2020-01-23T17:46:59.535Z",
+   "revoked": false,
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/techniques/T1547",
+     "external_id": "T1547"
+    }
+   ],
+   "modified": "2025-10-24T17:48:29.846Z",
+   "name": "Boot or Logon Autostart Execution",
+   "description": "Adversaries may configure system settings to automatically execute a program during system boot or logon to maintain persistence or gain higher-level privileges on compromised systems. Operating systems may have mechanisms for automatically running a program on system boot or account logon.(Citation: Microsoft Run Key)(Citation: MSDN Authentication Packages)(Citation: Microsoft TimeProvider)(Citation: Cylance Reg Persistence Sept 2013)(Citation: Linux Kernel Programming) These mechanisms may include automatically executing programs that are placed in specially designated directories or are referenced by repositories that store configuration information, such as the Windows Registry. An adversary may achieve the same goal by modifying or extending features of the kernel.",
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "mitre-attack",
+     "phase_name": "persistence"
+    },
+    {
+     "kill_chain_name": "mitre-attack",
+     "phase_name": "privilege-escalation"
+    }
+   ],
+   "x_mitre_attack_spec_version": "3.2.0",
+   "x_mitre_deprecated": false,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_is_subtechnique": false,
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_platforms": [
+    "Linux",
+    "macOS",
+    "Windows",
+    "Network Devices"
+   ],
+   "x_mitre_version": "1.3"
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--9efb1ea7-c37b-4595-9640-b7680cd84279",
+   "created": "2020-01-23T22:02:48.566Z",
+   "revoked": false,
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/techniques/T1547/001",
+     "external_id": "T1547.001"
+    }
+   ],
+   "modified": "2026-11-04T00:53:43.122Z",
+   "name": "Registry Run Keys / Startup Folder",
+   "description": "Adversaries may achieve persistence by adding a program to a startup folder or referencing it with a Registry run key. Adding an entry to the \"run keys\" in the Registry or startup folder will cause the program referenced to be executed when a user logs in.(Citation: Microsoft Run Key) These programs will be executed under the context of the user and will have the account's associated permissions level.",
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "mitre-attack",
+     "phase_name": "persistence"
+    },
+    {
+     "kill_chain_name": "mitre-attack",
+     "phase_name": "privilege-escalation"
+    }
+   ],
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_deprecated": false,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_is_subtechnique": true,
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_platforms": [
+    "Windows"
+   ],
+   "x_mitre_version": "2.1"
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--00d0b012-8a03-410e-95de-5826bf542de6",
+   "created": "2017-05-31T21:30:54.176Z",
+   "revoked": true,
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/techniques/T1066",
+     "external_id": "T1066"
+    }
+   ],
+   "modified": "2026-04-14T22:53:15.802Z",
+   "name": "Indicator Removal from Tools",
+   "description": "If a malicious tool is detected and quarantined or otherwise curtailed, an adversary may be able to determine why the malicious tool was detected (the indicator), modify the tool by removing the indicator, and use the updated version that is no longer detected by the target's defensive systems or subsequent targets that may use similar systems.",
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "mitre-attack",
+     "phase_name": "stealth"
+    }
+   ],
+   "x_mitre_attack_spec_version": "3.2.0",
+   "x_mitre_deprecated": false,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_is_subtechnique": false,
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+   ],
+   "x_mitre_version": "1.1"
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--45d84c8b-c1e2-474d-a14d-69b5de0a2bc0",
+   "created": "2017-12-14T16:46:06.044Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/techniques/T1153",
+     "external_id": "T1153"
+    }
+   ],
+   "modified": "2025-10-24T17:48:43.489Z",
+   "name": "Source",
+   "description": "**This technique has been deprecated and should no longer be used.**",
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "mitre-attack",
+     "phase_name": "execution"
+    }
+   ],
+   "x_mitre_attack_spec_version": "3.2.0",
+   "x_mitre_deprecated": true,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_is_subtechnique": false,
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_platforms": [
+    "Linux",
+    "macOS"
+   ],
+   "x_mitre_version": "2.1"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--1b5cdb10-15a7-48ac-ab23-33edf7ef5602",
+   "created": "2025-10-21T15:10:28.402Z",
+   "modified": "2025-10-21T15:10:28.402Z",
+   "relationship_type": "detects",
+   "source_ref": "x-mitre-detection-strategy--a6245075-b59f-46cf-8b76-e8d95c378a22",
+   "target_ref": "attack-pattern--b17a1a56-e99c-403c-8948-561df0cffe81",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_attack_spec_version": "3.3.0"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--4cfd348f-d2b0-4e89-b485-b2d02f912d1d",
+   "created": "2020-01-23T22:02:48.682Z",
+   "revoked": false,
+   "modified": "2026-04-29T14:23:06.030Z",
+   "relationship_type": "subtechnique-of",
+   "source_ref": "attack-pattern--9efb1ea7-c37b-4595-9640-b7680cd84279",
+   "target_ref": "attack-pattern--1ecb2399-e8ba-4f6b-8ba7-5c27d49405cf",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_attack_spec_version": "3.3.0"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--5a1625a0-a01c-41ca-8601-89faa103e31d",
+   "created": "2025-10-21T15:10:28.402Z",
+   "modified": "2025-10-21T15:10:28.402Z",
+   "relationship_type": "detects",
+   "source_ref": "x-mitre-detection-strategy--a9796458-df5d-467f-b037-acad6c261f25",
+   "target_ref": "attack-pattern--1ecb2399-e8ba-4f6b-8ba7-5c27d49405cf",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_attack_spec_version": "3.3.0"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--5cf10b86-166a-4ff1-8b30-715bf232b540",
+   "created": "2025-10-21T15:10:28.402Z",
+   "modified": "2025-10-21T15:10:28.402Z",
+   "relationship_type": "detects",
+   "source_ref": "x-mitre-detection-strategy--1439efe8-4d10-4ce8-8727-458db69bae85",
+   "target_ref": "attack-pattern--a93494bb-4b80-4ea1-8695-3236a49916fd",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_attack_spec_version": "3.3.0"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--78cd373e-443f-46e5-bde8-b05b15ca3d1e",
+   "created": "2025-10-21T15:10:28.402Z",
+   "modified": "2025-10-21T15:10:28.402Z",
+   "relationship_type": "detects",
+   "source_ref": "x-mitre-detection-strategy--8febbfe8-91ae-4625-8fc7-656639b90a11",
+   "target_ref": "attack-pattern--9efb1ea7-c37b-4595-9640-b7680cd84279",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_attack_spec_version": "3.3.0"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--9af1f7b6-d914-4916-9fee-e8ca0e9c8109",
+   "created": "2020-03-13T20:21:54.906Z",
+   "revoked": false,
+   "modified": "2026-04-29T14:23:06.136Z",
+   "relationship_type": "subtechnique-of",
+   "source_ref": "attack-pattern--c3d4bdd9-2cfe-4a80-9d0c-07a29ecdce8f",
+   "target_ref": "attack-pattern--b17a1a56-e99c-403c-8948-561df0cffe81",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_attack_spec_version": "3.3.0"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--cdb2c6c0-057a-4865-bcd2-8bbaa39e5d55",
+   "created": "2025-10-21T15:10:28.402Z",
+   "modified": "2025-10-21T15:10:28.402Z",
+   "relationship_type": "detects",
+   "source_ref": "x-mitre-detection-strategy--ba7a75c6-fcf5-4f36-8908-1fe1c30f690f",
+   "target_ref": "attack-pattern--c3d4bdd9-2cfe-4a80-9d0c-07a29ecdce8f",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_attack_spec_version": "3.3.0"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--cb4015bf-e7a4-4b26-8816-1f7a996adf4f",
+   "created": "2020-03-20T15:22:53.973Z",
+   "revoked": false,
+   "modified": "2026-09-02T18:17:25.301Z",
+   "relationship_type": "revoked-by",
+   "source_ref": "attack-pattern--00d0b012-8a03-410e-95de-5826bf542de6",
+   "target_ref": "attack-pattern--b0533c6e-8fea-4788-874f-b799cacc4b92",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_attack_spec_version": "3.3.0"
+  },
+  {
+   "type": "x-mitre-detection-strategy",
+   "spec_version": "2.1",
+   "id": "x-mitre-detection-strategy--a6245075-b59f-46cf-8b76-e8d95c378a22",
+   "created": "2025-10-21T15:10:28.402Z",
+   "revoked": false,
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/detectionstrategies/DET0560",
+     "external_id": "DET0560"
+    }
+   ],
+   "modified": "2026-05-12T16:34:50.687Z",
+   "name": "Detection of Valid Account Abuse Across Platforms",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_analytic_refs": [
+    "x-mitre-analytic--f9c3a686-2894-498d-9d04-7ac510752e1f",
+    "x-mitre-analytic--6cf46787-028d-4ac8-9dfa-58682edb3625",
+    "x-mitre-analytic--d059a437-bf45-4b10-a36c-7e42e183d3c7",
+    "x-mitre-analytic--aa255cdc-0b49-4ad3-951d-eab5582da56f",
+    "x-mitre-analytic--dc062a09-572e-41fc-bfff-f654751a6a0f"
+   ]
+  },
+  {
+   "type": "x-mitre-detection-strategy",
+   "spec_version": "2.1",
+   "id": "x-mitre-detection-strategy--a9796458-df5d-467f-b037-acad6c261f25",
+   "created": "2025-10-21T15:10:28.402Z",
+   "revoked": false,
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/detectionstrategies/DET0274",
+     "external_id": "DET0274"
+    }
+   ],
+   "modified": "2026-05-12T16:34:50.687Z",
+   "name": "Boot or Logon Autostart Execution Detection Strategy",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_analytic_refs": [
+    "x-mitre-analytic--aa12f037-f724-43a6-97ca-e2e706859c1a",
+    "x-mitre-analytic--156387d6-9b9a-49f8-834a-cf3cd5ede09c",
+    "x-mitre-analytic--eb0d78b0-f35d-49db-a8a5-d3cf840db6fd"
+   ]
+  },
+  {
+   "type": "x-mitre-detection-strategy",
+   "spec_version": "2.1",
+   "id": "x-mitre-detection-strategy--1439efe8-4d10-4ce8-8727-458db69bae85",
+   "created": "2025-10-21T15:10:28.402Z",
+   "revoked": false,
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/detectionstrategies/DET0463",
+     "external_id": "DET0463"
+    }
+   ],
+   "modified": "2026-05-12T16:34:50.670Z",
+   "name": "Brute Force Authentication Failures with Multi-Platform Log Correlation",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_analytic_refs": [
+    "x-mitre-analytic--db50537c-9234-4350-9bf0-838d4cffbd34",
+    "x-mitre-analytic--cba73580-034b-4cdd-84a2-22704d520e9c",
+    "x-mitre-analytic--72bf9819-b0b5-43ab-9c2d-195abe8165b8",
+    "x-mitre-analytic--b31fc018-6fbc-4de7-9bf2-f545b5f8f0c2",
+    "x-mitre-analytic--a1436a64-ffc4-4e39-a7c8-140e78336ffa"
+   ]
+  },
+  {
+   "type": "x-mitre-detection-strategy",
+   "spec_version": "2.1",
+   "id": "x-mitre-detection-strategy--8febbfe8-91ae-4625-8fc7-656639b90a11",
+   "created": "2025-10-21T15:10:28.402Z",
+   "revoked": false,
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/detectionstrategies/DET0365",
+     "external_id": "DET0365"
+    }
+   ],
+   "modified": "2026-05-12T16:34:50.684Z",
+   "name": "Detect Registry and Startup Folder Persistence (Windows)",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_analytic_refs": [
+    "x-mitre-analytic--e863e865-8ecc-47ce-b736-eec54b6399d6"
+   ]
+  },
+  {
+   "type": "x-mitre-detection-strategy",
+   "spec_version": "2.1",
+   "id": "x-mitre-detection-strategy--ba7a75c6-fcf5-4f36-8908-1fe1c30f690f",
+   "created": "2025-10-21T15:10:28.402Z",
+   "revoked": false,
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/detectionstrategies/DET0210",
+     "external_id": "DET0210"
+    }
+   ],
+   "modified": "2026-05-12T16:34:50.690Z",
+   "name": "Abuse of Domain Accounts",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_analytic_refs": [
+    "x-mitre-analytic--c7706ddb-cf88-41c7-981b-a5e1bf6cfcfc",
+    "x-mitre-analytic--74aade7b-b61a-46d0-a68b-33fba4f09f6e",
+    "x-mitre-analytic--96050801-dc36-462f-982e-df2806eaa3ea",
+    "x-mitre-analytic--f931e587-28f8-4923-b054-98d6348dcafe"
+   ]
+  },
+  {
+   "type": "x-mitre-analytic",
+   "spec_version": "2.1",
+   "id": "x-mitre-analytic--f9c3a686-2894-498d-9d04-7ac510752e1f",
+   "created": "2025-10-21T15:10:28.402Z",
+   "revoked": false,
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/detectionstrategies/DET0560#AN1543",
+     "external_id": "AN1543"
+    }
+   ],
+   "modified": "2025-11-12T22:03:39.105Z",
+   "name": "Analytic 1543",
+   "description": "Detection of compromised or misused valid accounts via anomalous logon patterns, abnormal logon types, and inconsistent geographic or time-based activity across Windows endpoints.",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_platforms": [
+    "Windows"
+   ],
+   "x_mitre_log_source_references": [
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--9ce98c86-8d30-4043-ba54-0784d478d0b5",
+     "name": "WinEventLog:Security",
+     "channel": "EventCode=4624"
+    },
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--a953ca55-921a-44f7-9b8d-3d40141aa17e",
+     "name": "WinEventLog:Security",
+     "channel": "EventCode=4776, 4625"
+    },
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--3d20385b-24ef-40e1-9f56-f39750379077",
+     "name": "WinEventLog:Sysmon",
+     "channel": "EventCode=1"
+    }
+   ]
+  },
+  {
+   "type": "x-mitre-analytic",
+   "spec_version": "2.1",
+   "id": "x-mitre-analytic--6cf46787-028d-4ac8-9dfa-58682edb3625",
+   "created": "2025-10-21T15:10:28.402Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/detectionstrategies/DET0560#AN1544",
+     "external_id": "AN1544"
+    }
+   ],
+   "modified": "2025-10-21T15:10:28.402Z",
+   "name": "Analytic 1544",
+   "description": "Detection of valid account misuse through SSH logins, sudo/su abuse, and service account anomalies outside expected patterns.",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_platforms": [
+    "Linux"
+   ],
+   "x_mitre_log_source_references": [
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--3d20385b-24ef-40e1-9f56-f39750379077",
+     "name": "auditd:SYSCALL",
+     "channel": "execve"
+    },
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--a953ca55-921a-44f7-9b8d-3d40141aa17e",
+     "name": "NSM:Connections",
+     "channel": "sshd or PAM logins"
+    }
+   ],
+   "x_mitre_deprecated": false
+  },
+  {
+   "type": "x-mitre-analytic",
+   "spec_version": "2.1",
+   "id": "x-mitre-analytic--d059a437-bf45-4b10-a36c-7e42e183d3c7",
+   "created": "2025-10-21T15:10:28.402Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/detectionstrategies/DET0560#AN1545",
+     "external_id": "AN1545"
+    }
+   ],
+   "modified": "2025-10-21T15:10:28.402Z",
+   "name": "Analytic 1545",
+   "description": "Detection of interactive and remote logins by service accounts or users at unusual times, with unexpected child process activity.",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_platforms": [
+    "macOS"
+   ],
+   "x_mitre_log_source_references": [
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--39b9db72-8b48-4595-a18d-db5bbba3091b",
+     "name": "macos:unifiedlog",
+     "channel": "loginwindow, sshd"
+    },
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--3d20385b-24ef-40e1-9f56-f39750379077",
+     "name": "macos:unifiedlog",
+     "channel": "exec logs"
+    }
+   ],
+   "x_mitre_deprecated": false
+  },
+  {
+   "type": "x-mitre-analytic",
+   "spec_version": "2.1",
+   "id": "x-mitre-analytic--aa255cdc-0b49-4ad3-951d-eab5582da56f",
+   "created": "2025-10-21T15:10:28.402Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/detectionstrategies/DET0560#AN1546",
+     "external_id": "AN1546"
+    }
+   ],
+   "modified": "2025-10-21T15:10:28.402Z",
+   "name": "Analytic 1546",
+   "description": "Detection of valid account abuse in IdP logs via geographic anomalies, impossible travel, risky sign-ins, and multiple MFA attempts or failures.",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_platforms": [
+    "Identity Provider"
+   ],
+   "x_mitre_log_source_references": [
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--a953ca55-921a-44f7-9b8d-3d40141aa17e",
+     "name": "saas:okta",
+     "channel": "Sign-in logs / audit events"
+    }
+   ],
+   "x_mitre_deprecated": false
+  },
+  {
+   "type": "x-mitre-analytic",
+   "spec_version": "2.1",
+   "id": "x-mitre-analytic--dc062a09-572e-41fc-bfff-f654751a6a0f",
+   "created": "2025-10-21T15:10:28.402Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/detectionstrategies/DET0560#AN1547",
+     "external_id": "AN1547"
+    }
+   ],
+   "modified": "2025-10-21T15:10:28.402Z",
+   "name": "Analytic 1547",
+   "description": "Detection of containerized service accounts or compromised kubeconfigs being used for cluster access from unexpected nodes or IPs.",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_platforms": [
+    "Containers"
+   ],
+   "x_mitre_log_source_references": [
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--a953ca55-921a-44f7-9b8d-3d40141aa17e",
+     "name": "kubernetes:audit",
+     "channel": "authentication.k8s.io"
+    }
+   ],
+   "x_mitre_deprecated": false
+  },
+  {
+   "type": "x-mitre-analytic",
+   "spec_version": "2.1",
+   "id": "x-mitre-analytic--aa12f037-f724-43a6-97ca-e2e706859c1a",
+   "created": "2025-10-21T15:10:28.402Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/detectionstrategies/DET0274#AN0764",
+     "external_id": "AN0764"
+    }
+   ],
+   "modified": "2025-11-12T22:03:39.105Z",
+   "name": "Analytic 0764",
+   "description": "Correlation of registry key modification for Run/RunOnce with abnormal parent-child process relationships and outlier execution at user logon or system startup",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_platforms": [
+    "Windows"
+   ],
+   "x_mitre_log_source_references": [
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--3d20385b-24ef-40e1-9f56-f39750379077",
+     "name": "WinEventLog:Security",
+     "channel": "EventCode=4688"
+    },
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--da85d358-741a-410d-9433-20d6269a6170",
+     "name": "WinEventLog:Sysmon",
+     "channel": "EventCode=13, 14"
+    }
+   ]
+  },
+  {
+   "type": "x-mitre-analytic",
+   "spec_version": "2.1",
+   "id": "x-mitre-analytic--156387d6-9b9a-49f8-834a-cf3cd5ede09c",
+   "created": "2025-10-21T15:10:28.402Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/detectionstrategies/DET0274#AN0765",
+     "external_id": "AN0765"
+    }
+   ],
+   "modified": "2025-10-21T15:10:28.402Z",
+   "name": "Analytic 0765",
+   "description": "Correlates creation/modification of systemd service files or /etc/init.d scripts with outlier process behavior during boot",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_platforms": [
+    "Linux"
+   ],
+   "x_mitre_log_source_references": [
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--2b3bfe19-d59a-460d-93bb-2f546adc2d2c",
+     "name": "auditd:SYSCALL",
+     "channel": "creat"
+    },
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--84572de3-9583-4c73-aabd-06ea88123dd8",
+     "name": "auditd:SYSCALL",
+     "channel": "write"
+    },
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--3d20385b-24ef-40e1-9f56-f39750379077",
+     "name": "auditd:SYSCALL",
+     "channel": "Execution of binaries located in /etc/init.d/ or systemd service paths"
+    }
+   ],
+   "x_mitre_deprecated": false
+  },
+  {
+   "type": "x-mitre-analytic",
+   "spec_version": "2.1",
+   "id": "x-mitre-analytic--eb0d78b0-f35d-49db-a8a5-d3cf840db6fd",
+   "created": "2025-10-21T15:10:28.402Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/detectionstrategies/DET0274#AN0766",
+     "external_id": "AN0766"
+    }
+   ],
+   "modified": "2025-10-21T15:10:28.402Z",
+   "name": "Analytic 0766",
+   "description": "Observes creation or modification of LaunchAgent/LaunchDaemon property list files combined with anomalous plist payload execution after user logon",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_platforms": [
+    "macOS"
+   ],
+   "x_mitre_log_source_references": [
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--74fa567d-bc90-425c-8a41-3c703abb221c",
+     "name": "macos:unifiedlog",
+     "channel": "Observed loading of new LaunchAgent or LaunchDaemon plist"
+    },
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--84572de3-9583-4c73-aabd-06ea88123dd8",
+     "name": "macos:unifiedlog",
+     "channel": "write"
+    },
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--3d20385b-24ef-40e1-9f56-f39750379077",
+     "name": "macos:unifiedlog",
+     "channel": "Execution of binary listed in newly modified LaunchAgent plist"
+    }
+   ],
+   "x_mitre_deprecated": false
+  },
+  {
+   "type": "x-mitre-analytic",
+   "spec_version": "2.1",
+   "id": "x-mitre-analytic--db50537c-9234-4350-9bf0-838d4cffbd34",
+   "created": "2025-10-21T15:10:28.402Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/detectionstrategies/DET0463#AN1275",
+     "external_id": "AN1275"
+    }
+   ],
+   "modified": "2025-11-12T22:03:39.105Z",
+   "name": "Analytic 1275",
+   "description": "High volume of failed logon attempts followed by a successful one from a suspicious user, host, or timeframe",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_platforms": [
+    "Windows"
+   ],
+   "x_mitre_log_source_references": [
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--a953ca55-921a-44f7-9b8d-3d40141aa17e",
+     "name": "WinEventLog:Security",
+     "channel": "EventCode=4776, 4625"
+    }
+   ]
+  },
+  {
+   "type": "x-mitre-analytic",
+   "spec_version": "2.1",
+   "id": "x-mitre-analytic--cba73580-034b-4cdd-84a2-22704d520e9c",
+   "created": "2025-10-21T15:10:28.402Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/detectionstrategies/DET0463#AN1276",
+     "external_id": "AN1276"
+    }
+   ],
+   "modified": "2025-10-21T15:10:28.402Z",
+   "name": "Analytic 1276",
+   "description": "Multiple authentication failures for valid or invalid users followed by success from same IP/user",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_platforms": [
+    "Linux"
+   ],
+   "x_mitre_log_source_references": [
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--a953ca55-921a-44f7-9b8d-3d40141aa17e",
+     "name": "auditd:USER_LOGIN",
+     "channel": "USER_AUTH"
+    }
+   ],
+   "x_mitre_deprecated": false
+  },
+  {
+   "type": "x-mitre-analytic",
+   "spec_version": "2.1",
+   "id": "x-mitre-analytic--72bf9819-b0b5-43ab-9c2d-195abe8165b8",
+   "created": "2025-10-21T15:10:28.402Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/detectionstrategies/DET0463#AN1277",
+     "external_id": "AN1277"
+    }
+   ],
+   "modified": "2025-10-21T15:10:28.402Z",
+   "name": "Analytic 1277",
+   "description": "Password spraying or brute force attempts across user pool within short time intervals",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_platforms": [
+    "Identity Provider"
+   ],
+   "x_mitre_log_source_references": [
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--a953ca55-921a-44f7-9b8d-3d40141aa17e",
+     "name": "azure:signinlogs",
+     "channel": "Sign-in logs"
+    }
+   ],
+   "x_mitre_deprecated": false
+  },
+  {
+   "type": "x-mitre-analytic",
+   "spec_version": "2.1",
+   "id": "x-mitre-analytic--b31fc018-6fbc-4de7-9bf2-f545b5f8f0c2",
+   "created": "2025-10-21T15:10:28.402Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/detectionstrategies/DET0463#AN1278",
+     "external_id": "AN1278"
+    }
+   ],
+   "modified": "2025-10-21T15:10:28.402Z",
+   "name": "Analytic 1278",
+   "description": "Multiple failed authentications in unified logs (e.g., loginwindow or sshd)",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_platforms": [
+    "macOS"
+   ],
+   "x_mitre_log_source_references": [
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--a953ca55-921a-44f7-9b8d-3d40141aa17e",
+     "name": "macos:unifiedlog",
+     "channel": "auth"
+    }
+   ],
+   "x_mitre_deprecated": false
+  },
+  {
+   "type": "x-mitre-analytic",
+   "spec_version": "2.1",
+   "id": "x-mitre-analytic--a1436a64-ffc4-4e39-a7c8-140e78336ffa",
+   "created": "2025-10-21T15:10:28.402Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/detectionstrategies/DET0463#AN1279",
+     "external_id": "AN1279"
+    }
+   ],
+   "modified": "2025-10-21T15:10:28.402Z",
+   "name": "Analytic 1279",
+   "description": "Excessive login attempts followed by success from SaaS apps like O365, Dropbox, etc.",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_platforms": [
+    "SaaS"
+   ],
+   "x_mitre_log_source_references": [
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--a953ca55-921a-44f7-9b8d-3d40141aa17e",
+     "name": "m365:unified",
+     "channel": "Sign-in logs"
+    }
+   ],
+   "x_mitre_deprecated": false
+  },
+  {
+   "type": "x-mitre-analytic",
+   "spec_version": "2.1",
+   "id": "x-mitre-analytic--e863e865-8ecc-47ce-b736-eec54b6399d6",
+   "created": "2025-10-21T15:10:28.402Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/detectionstrategies/DET0365#AN1032",
+     "external_id": "AN1032"
+    }
+   ],
+   "modified": "2025-11-12T22:03:39.105Z",
+   "name": "Analytic 1032",
+   "description": "Correlation of Registry key creation/modification events under known Run/Startup keys with new or unusual binary paths or script-based payloads. Multi-event detection includes registry modification followed by process execution from non-standard directories or abnormal parent-child process relationships.",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_platforms": [
+    "Windows"
+   ],
+   "x_mitre_log_source_references": [
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--3d20385b-24ef-40e1-9f56-f39750379077",
+     "name": "WinEventLog:Sysmon",
+     "channel": "EventCode=1"
+    },
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--da85d358-741a-410d-9433-20d6269a6170",
+     "name": "WinEventLog:Sysmon",
+     "channel": "EventCode=13, 14"
+    },
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--2b3bfe19-d59a-460d-93bb-2f546adc2d2c",
+     "name": "WinEventLog:Microsoft-Windows-Shell-Core",
+     "channel": "New startup folder shortcut or binary placed in Startup directory"
+    }
+   ]
+  },
+  {
+   "type": "x-mitre-analytic",
+   "spec_version": "2.1",
+   "id": "x-mitre-analytic--c7706ddb-cf88-41c7-981b-a5e1bf6cfcfc",
+   "created": "2025-10-21T15:10:28.402Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/detectionstrategies/DET0210#AN0590",
+     "external_id": "AN0590"
+    }
+   ],
+   "modified": "2025-11-12T22:03:39.105Z",
+   "name": "Analytic 0590",
+   "description": "Detection of suspicious logon behavior using valid domain accounts across multiple hosts, off-hours, or simultaneous sessions from geographically distant locations.",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_platforms": [
+    "Windows"
+   ],
+   "x_mitre_log_source_references": [
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--39b9db72-8b48-4595-a18d-db5bbba3091b",
+     "name": "WinEventLog:Security",
+     "channel": "EventCode=4624, 4625, 4768, 4769"
+    },
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--3d20385b-24ef-40e1-9f56-f39750379077",
+     "name": "WinEventLog:Sysmon",
+     "channel": "EventCode=1"
+    },
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--181a9f8c-c780-4f1f-91a8-edb770e904ba",
+     "name": "WinEventLog:Sysmon",
+     "channel": "EventCode=3, 22"
+    }
+   ]
+  },
+  {
+   "type": "x-mitre-analytic",
+   "spec_version": "2.1",
+   "id": "x-mitre-analytic--74aade7b-b61a-46d0-a68b-33fba4f09f6e",
+   "created": "2025-10-21T15:10:28.402Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/detectionstrategies/DET0210#AN0591",
+     "external_id": "AN0591"
+    }
+   ],
+   "modified": "2025-10-21T15:10:28.402Z",
+   "name": "Analytic 0591",
+   "description": "Use of domain accounts via sssd or winbind for logon activity outside of typical patterns, especially on sensitive systems or with lateral movement tools.",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_platforms": [
+    "Linux"
+   ],
+   "x_mitre_log_source_references": [
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--a953ca55-921a-44f7-9b8d-3d40141aa17e",
+     "name": "auditd:SYSCALL",
+     "channel": "pam_authenticate, sshd"
+    },
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--39b9db72-8b48-4595-a18d-db5bbba3091b",
+     "name": "linux:syslog",
+     "channel": "sssd / sudo logs"
+    }
+   ],
+   "x_mitre_deprecated": false
+  },
+  {
+   "type": "x-mitre-analytic",
+   "spec_version": "2.1",
+   "id": "x-mitre-analytic--96050801-dc36-462f-982e-df2806eaa3ea",
+   "created": "2025-10-21T15:10:28.402Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/detectionstrategies/DET0210#AN0592",
+     "external_id": "AN0592"
+    }
+   ],
+   "modified": "2025-10-21T15:10:28.402Z",
+   "name": "Analytic 0592",
+   "description": "Domain logins using network accounts or mobile accounts via Open Directory or Active Directory plugins, especially outside business hours or on atypical endpoints.",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_platforms": [
+    "macOS"
+   ],
+   "x_mitre_log_source_references": [
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--a953ca55-921a-44f7-9b8d-3d40141aa17e",
+     "name": "macos:unifiedlog",
+     "channel": "log show --predicate 'eventMessage contains \"Authentication\"'"
+    }
+   ],
+   "x_mitre_deprecated": false
+  },
+  {
+   "type": "x-mitre-analytic",
+   "spec_version": "2.1",
+   "id": "x-mitre-analytic--f931e587-28f8-4923-b054-98d6348dcafe",
+   "created": "2025-10-21T15:10:28.402Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/detectionstrategies/DET0210#AN0593",
+     "external_id": "AN0593"
+    }
+   ],
+   "modified": "2025-10-21T15:10:28.402Z",
+   "name": "Analytic 0593",
+   "description": "Login to vSphere or ESXi hosts using domain accounts, especially those associated with vpxuser or unexpected group memberships.",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_platforms": [
+    "ESXi"
+   ],
+   "x_mitre_log_source_references": [
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--a953ca55-921a-44f7-9b8d-3d40141aa17e",
+     "name": "esxi:vpxd",
+     "channel": "/var/log/vmware/vpxd.log"
+    },
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--39b9db72-8b48-4595-a18d-db5bbba3091b",
+     "name": "esxi:hostd",
+     "channel": "/var/log/hostd.log"
+    }
+   ],
+   "x_mitre_deprecated": false
+  },
+  {
+   "type": "course-of-action",
+   "spec_version": "2.1",
+   "id": "course-of-action--00d7d21b-69d6-4797-88a2-c86f3fc97651",
+   "created": "2018-10-17T00:14:20.652Z",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/mitigations/T1174",
+     "external_id": "T1174"
+    }
+   ],
+   "modified": "2025-04-18T17:59:39.912Z",
+   "name": "Password Filter DLL Mitigation",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": true,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.2.0"
+  }
+ ]
+}

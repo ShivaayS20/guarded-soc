@@ -1,0 +1,109 @@
+# Which events point to which technique, by detection rule or by conditions.
+# If both are given, both must match. A match is only a suggestion.
+
+# ---- From detection rules ----
+
+- technique: T1110
+  rule: win-failed-logons
+  reason: Many failed logons for one account
+- technique: T1110
+  rule: win-logon-after-failures
+  reason: A logon succeeded after many failures
+- technique: T1078
+  rule: win-logon-after-failures
+  where: {equals: {outcome: [success]}} # a failed attempt does not use the account
+  reason: The account was used after its password may have been guessed
+- technique: T1047
+  rule: win-process-from-wmi
+  reason: The WMI provider host started a program
+- technique: T1218.010
+  rule: win-script-host-remote-content
+  where: {matches: {resource: '\\regsvr32\.exe$'}}
+  reason: Regsvr32 was started with a script or a web address
+- technique: T1218.005
+  rule: win-script-host-remote-content
+  where: {matches: {resource: '\\mshta\.exe$'}}
+  reason: Mshta was started with a script or a web address
+- technique: T1218.011
+  rule: win-script-host-remote-content
+  where: {matches: {resource: '\\rundll32\.exe$'}}
+  reason: Rundll32 was started with a script or a web address
+- technique: T1218.007
+  rule: win-script-host-remote-content
+  where: {matches: {resource: '\\msiexec\.exe$'}}
+  reason: Msiexec was started with a web address
+- technique: T1105
+  rule: win-script-host-remote-content
+  where: {matches: {resource: '\\(certutil|bitsadmin)\.exe$'}}
+  reason: A Windows utility that can download files was started with a web address
+- technique: T1059.001
+  rule: win-powershell-hidden-or-encoded
+  reason: PowerShell was started with an encoded command or a hidden window
+- technique: T1059.001
+  rule: win-powershell-runs-downloaded-code
+  reason: PowerShell ran text as code or downloaded content
+- technique: T1071.001
+  rule: win-powershell-network
+  where: {equals: {fields.DestinationPort: ['80', '443', '8080']}}
+  reason: PowerShell connected to a web port. The log does not show what was sent
+- technique: T1071.001
+  rule: win-user-folder-program-network
+  where: {equals: {fields.DestinationPort: ['80', '443', '8080']}}
+  reason: A program in a user folder connected to a web port. The log does not show what was sent
+- technique: T1021.002
+  rule: win-admin-share-access
+  reason: A user opened an administrative share
+- technique: T1021.002
+  rule: win-admin-share-program-write
+  reason: An administrative share was used to write a program
+- technique: T1570
+  rule: win-admin-share-program-write
+  reason: A program was copied to another machine
+- technique: T1547.001
+  rule: win-autostart-registry
+  reason: A registry value was set that starts a program at logon
+- technique: T1547.001
+  rule: win-powershell-autostart-registry
+  reason: PowerShell wrote to a registry key that starts programs at logon
+- technique: T1027.011
+  rule: win-encoded-data-in-registry
+  reason: Long encoded text was stored in the registry
+- technique: T1003.006
+  rule: win-directory-replication
+  reason: A user account asked a domain controller to replicate password data
+- technique: T1110
+  rule: app-failed-logins
+  reason: Many failed logins for one account
+- technique: T1110
+  rule: app-login-after-failures
+  reason: A login succeeded after many failures
+- technique: T1078
+  rule: app-login-after-failures
+  where: {equals: {outcome: [success]}} # a failed attempt does not use the account
+  reason: The account was used after its password may have been guessed
+- technique: T1213.006
+  rule: db-sensitive-table
+  reason: A sensitive database table was read
+- technique: T1213.006
+  rule: db-large-transfer
+  reason: Unusually much data was read from a database
+
+# ---- Evidence that no detection rule covers ----
+
+- technique: T1021.006
+  where:
+    equals:
+      action: [network_connect]
+      fields.Initiated: ['true']
+      fields.DestinationPort: ['5985', '5986']
+  reason: A program connected to the Windows Remote Management port
+- technique: T1021.006
+  where:
+    equals: {action: [process_create]}
+    matches: {fields.ParentImage|fields.ParentProcessName: '\\wsmprovhost\.exe$'}
+  reason: The PowerShell remoting host started a program
+- technique: T1033
+  where:
+    equals: {action: [process_create]}
+    matches: {resource: '\\whoami\.exe$'}
+  reason: Whoami shows the current user
