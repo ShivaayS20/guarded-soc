@@ -10,7 +10,10 @@ from app.evaluation.report import render
 from app.ingestion.ingest import ingest
 from app.ingestion.scenarios import open_scenario
 from app.models import EvaluationRun, SecurityEvent
+from app.threat_intelligence.lookup import clear_cache
+from app.threat_intelligence.stix_ingest import load_attack
 from tests.evaluation.helpers import RUN_KEY, add_event, make_label, write_dataset
+from tests.threat_intelligence.conftest import BUNDLE
 
 SPLIT = {"development": ["S1", "S2"], "held_out": ["H1"]}
 
@@ -140,3 +143,28 @@ def test_graph_run_scores_relationships_and_paths(session, tmp_path):
     }
     session.refresh(result)
     assert f"`{eve} accessed {database}`" in render(result)
+
+
+def test_technique_run_scores_and_reports_the_candidates(session, tmp_path):
+    clear_cache()
+    load_attack(session, BUNDLE)
+    hit, other = add_event(session, "S1", RUN_KEY), add_event(session, "S1")
+    label = make_label(hit.event_id, other.event_id)
+    copied = {"technique_id": "T1078", "event_ids": [], "provenance": "dataset_provided"}
+    missed = label["techniques"][0] | {"technique_id": "T1110"}
+    # An unchecked technique from the dataset is not expected.
+    label["techniques"] += [copied, missed]
+    write_dataset(tmp_path, SPLIT, [label])
+
+    result = run(session, "techniques", "abc", tmp_path)
+    clear_cache()
+
+    scored = result.results["per_scenario"]["S1"]["measures"]["techniques"]
+    assert (scored["tp"], scored["fp"], scored["fn"]) == (1, 0, 1)
+    assert (scored["mapped"], scored["unsupported"]) == (1, 0)
+    assert result.configuration["settings"]["mapping.yaml"]
+    session.refresh(result)
+    text = render(result)
+    right = "T1547.001 Registry Run Keys / Startup Folder"
+    assert f"| S1 | {right} | T1110 Brute Force | none |" in text
+    assert "version: 20.2" in text

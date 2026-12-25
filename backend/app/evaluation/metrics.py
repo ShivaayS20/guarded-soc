@@ -1,6 +1,7 @@
 """Precision and recall. A value that cannot be computed is None, never 0 or 1."""
 
 from collections.abc import Iterable
+from uuid import UUID
 
 
 def scores(tp: int, fp: int, fn: int) -> dict:
@@ -39,6 +40,26 @@ def false_confirmed(confirmed: int, wrong: int) -> dict:
     }
 
 
+def compare_techniques(
+    found: dict[str, set[UUID]], expected: set[str], attack_events: set[UUID]
+) -> dict:
+    """Score technique IDs. `found` gives the events that each one cites.
+
+    A technique is unsupported if none of its events belongs to the attack. It can be wrong and
+    still be supported: a poor reading of the right events.
+    """
+    unsupported = sum(not events & attack_events for events in found.values())
+    return compare(set(found), expected) | unsupported_rate(len(found), unsupported)
+
+
+def unsupported_rate(mapped: int, unsupported: int) -> dict:
+    return {
+        "mapped": mapped,
+        "unsupported": unsupported,
+        "unsupported_rate": unsupported / mapped if mapped else None,
+    }
+
+
 def aggregate(results: Iterable[dict]) -> dict:
     """Micro: score the summed counts. Macro: average the values that are defined."""
     results = list(results)
@@ -46,6 +67,10 @@ def aggregate(results: Iterable[dict]) -> dict:
     if results and "confirmed" in results[0]:
         micro |= false_confirmed(
             *(sum(result[key] for result in results) for key in ("confirmed", "false_confirmed"))
+        )
+    if results and "mapped" in results[0]:
+        micro |= unsupported_rate(
+            *(sum(result[key] for result in results) for key in ("mapped", "unsupported"))
         )
     macro = {}
     for name in ("precision", "recall", "f1"):

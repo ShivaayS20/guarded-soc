@@ -5,7 +5,14 @@ from pathlib import Path
 from app.models import EvaluationRun
 
 # The database does not keep the order of keys, so the report sets it.
-MEASURES = ("detected events", "incidents", "incident events", "graph edges", "attack paths")
+MEASURES = (
+    "detected events",
+    "incidents",
+    "incident events",
+    "graph edges",
+    "attack paths",
+    "techniques",
+)
 TRACKS = {"host": "Track A (public OTRF host data)", "app_ai": "Track B (synthetic data)"}
 
 
@@ -79,11 +86,35 @@ def _graph_details_section(results: dict, scenario_ids: list[str]) -> str:
     return "\n\n".join(lines)
 
 
+def _technique_sections(results: dict, scenario_ids: list[str]) -> list[str]:
+    per_scenario = results["per_scenario"]
+    scored = [(name, per_scenario[name]["measures"]["techniques"]) for name in scenario_ids]
+    scored.append(("**Total**", results["aggregates"]["techniques"]["micro"]))
+    support = [
+        [name, row["mapped"], row["unsupported"], show(row["unsupported_rate"])]
+        for name, row in scored
+    ]
+    rows = [
+        [name, *(", ".join(details[key]) or "none" for key in ("right", "missed", "not_in_label"))]
+        for name in scenario_ids
+        for details in [per_scenario[name]["technique_details"]]
+    ]
+    versions = {per_scenario[name]["attack_version"] for name in scenario_ids}
+    return [
+        f"ATT&CK Enterprise version: {', '.join(sorted(versions))}.",
+        "## Unsupported mappings",
+        "A mapping is unsupported if none of the events it cites is in the label.",
+        table(["Scenario", "Techniques mapped", "Unsupported", "Rate"], support),
+        "## Techniques",
+        table(["Scenario", "Right", "Missed", "Not in the label"], rows),
+    ]
+
+
 def _findings(run: EvaluationRun) -> list[str]:
     """What was missed or wrong, and what this run does not cover."""
     missing = (
-        "ATT&CK techniques, response actions, agent results, end-to-end results and cost are not "
-        "part of this run, because those modules do not exist yet."
+        "Response actions, agent results, end-to-end results and cost are not part of this run, "
+        "because those modules do not exist yet."
     )
     if run.module == "graph":
         return [
@@ -94,14 +125,23 @@ def _findings(run: EvaluationRun) -> list[str]:
             "## Missed and extra relationships and paths",
             _graph_details_section(run.results, run.scenario_ids),
             "## Not measured in this run",
-            f"Detection and correlation have their own module, `correlation`. {missing}",
+            "Detection and correlation have their own module, `correlation`, and ATT&CK techniques "
+            f"have `techniques`. {missing}",
+        ]
+    if run.module == "techniques":
+        return [
+            *_technique_sections(run.results, run.scenario_ids),
+            "## Not measured in this run",
+            "Detection and correlation have their own module, `correlation`, and graph paths have "
+            f"`graph`. {missing}",
         ]
     return [
         "## Missed and wrong events",
         "Events are written as host/log/record number.",
         _details_section(run.results, run.scenario_ids),
         "## Not measured in this run",
-        f"Graph paths have their own module, `graph`. {missing}",
+        "Graph paths have their own module, `graph`, and ATT&CK techniques have `techniques`. "
+        f"{missing}",
     ]
 
 

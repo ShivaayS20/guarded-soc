@@ -1,6 +1,14 @@
+from uuid import uuid4
+
 import pytest
 
-from app.evaluation.metrics import aggregate, compare, compare_paths, scores
+from app.evaluation.metrics import (
+    aggregate,
+    compare,
+    compare_paths,
+    compare_techniques,
+    scores,
+)
 
 
 def test_hand_computed_example():
@@ -59,3 +67,15 @@ def test_false_confirmed_rate_is_added_up_over_scenarios():
     path, other, third = ((("a", "executed", name),) for name in "bcd")
     rows = [compare_paths({path: True}, {path}), compare_paths({other: True, third: True}, {other})]
     assert aggregate(rows)["micro"]["false_confirmed_rate"] == pytest.approx(1 / 3)
+
+
+def test_wrong_technique_is_not_the_same_as_an_unsupported_one():
+    attack, other = uuid4(), uuid4()
+    found = {"T1": {attack, other}, "T2": {attack}, "T3": {other}}
+    result = compare_techniques(found, {"T1", "T4"}, {attack})
+    assert (result["tp"], result["fp"], result["fn"]) == (1, 2, 1)
+    # T2 is wrong but cites the attack. Only T3 cites nothing that belongs to it.
+    assert (result["mapped"], result["unsupported"]) == (3, 1)
+    assert compare_techniques({}, {"T1"}, {attack})["unsupported_rate"] is None
+    total = aggregate([result, compare_techniques({"T1": {attack}}, {"T1"}, {attack})])
+    assert total["micro"]["unsupported_rate"] == 0.25

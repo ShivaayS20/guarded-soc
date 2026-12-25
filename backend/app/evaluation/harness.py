@@ -24,7 +24,13 @@ from app.correlation.incidents import incident_graph
 from app.detection.engine import Detection, detect
 from app.detection.risk import RISK_FILE, load_risk_settings
 from app.detection.rules import RULES_FILE, load_rules
-from app.evaluation.metrics import aggregate, compare, compare_paths, scores
+from app.evaluation.metrics import (
+    aggregate,
+    compare,
+    compare_paths,
+    compare_techniques,
+    scores,
+)
 from app.evaluation.report import write_report
 from app.evaluation.validate_labels import (
     completion_problems,
@@ -35,7 +41,9 @@ from app.evaluation.validate_labels import (
 from app.graph.queries import LIMITS_FILE, find_complete_paths, load_limits
 from app.models import EvaluationRun, SecurityEvent
 from app.schemas.graph import GraphEdge
-from app.schemas.labels import Relationship, ScenarioLabel
+from app.schemas.labels import VERIFIED, Relationship, ScenarioLabel
+from app.threat_intelligence.lookup import techniques
+from app.threat_intelligence.mapping import MAPPING_FILE, map_evidence_to_techniques
 
 
 class EvaluationRefused(Exception):
@@ -149,6 +157,32 @@ def evaluate_graph(session: Session, label: ScenarioLabel) -> dict:
     }
 
 
+def evaluate_techniques(session: Session, label: ScenarioLabel) -> dict:
+    """Compare the candidate techniques of all incidents with the verified techniques.
+
+    This is the baseline for the Security Intelligence Analyst: every candidate is accepted.
+    """
+    events, detections = _load_and_detect(session, label)
+    found: dict[str, set[UUID]] = {}
+    for incident in correlate(events.values(), detections, load_windows()):
+        for candidate in map_evidence_to_techniques(session, incident.events):
+            cited = {match.event_id for match in candidate.matches}
+            found.setdefault(candidate.technique_id, set()).update(cited)
+    expected = {t.technique_id for t in label.techniques if t.provenance in VERIFIED}
+    attack_events = label.event_ids("core") | label.event_ids("supporting")
+    names = {key: f"{key} {technique.name}" for key, technique in techniques(session).items()}
+    return {
+        "events": len(events),
+        "measures": {"techniques": compare_techniques(found, expected, attack_events)},
+        "technique_details": {
+            "right": [names[key] for key in sorted(expected & set(found))],
+            "missed": [names.get(key, key) for key in sorted(expected - set(found))],
+            "not_in_label": [names[key] for key in sorted(set(found) - expected)],
+        },
+        "attack_version": next(iter(techniques(session).values())).attack_version,
+    }
+
+
 def file_hash(file: Path) -> str:
     return hashlib.sha256(file.read_bytes()).hexdigest()
 
@@ -158,6 +192,7 @@ MODULES: dict[str, tuple[Callable[[Session, ScenarioLabel], dict], list[Path]]] 
     "detection": (evaluate_detection, [RULES_FILE]),
     "correlation": (evaluate_correlation, [RULES_FILE, SETTINGS_FILE]),
     "graph": (evaluate_graph, [RULES_FILE, SETTINGS_FILE, RISK_FILE, LIMITS_FILE]),
+    "techniques": (evaluate_techniques, [RULES_FILE, SETTINGS_FILE, MAPPING_FILE]),
 }
 
 
