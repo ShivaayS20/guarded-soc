@@ -9,7 +9,9 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.database import get_session
+from app.core.security import create_token, hash_password
 from app.main import app
+from app.models import PlatformUser
 
 
 def alembic_config(url: str) -> Config:
@@ -64,3 +66,23 @@ def client(session: Session) -> Iterator[TestClient]:
     app.dependency_overrides[get_session] = lambda: session
     yield TestClient(app)
     app.dependency_overrides.clear()
+
+
+PASSWORD = "a long test password"
+
+
+def _logged_in(session: Session, username: str, role: str) -> TestClient:
+    user = PlatformUser(username=username, role=role, password_hash=hash_password(PASSWORD))
+    session.add(user)
+    session.flush()
+    return TestClient(app, headers={"Authorization": f"Bearer {create_token(user.id)}"})
+
+
+@pytest.fixture
+def analyst_client(client: TestClient, session: Session) -> TestClient:
+    return _logged_in(session, "analyst", "analyst")
+
+
+@pytest.fixture
+def admin_client(client: TestClient, session: Session) -> TestClient:
+    return _logged_in(session, "admin", "administrator")
