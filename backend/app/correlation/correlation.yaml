@@ -1,0 +1,12 @@
+# Correlation settings. Two events share an incident when they share one of these
+# and are no further apart than the window. See docs/architecture/detection-correlation.md.
+# Longer windows connect slow attacks but also join unrelated activity.
+
+window_minutes:
+  session: 60     # the same logon session
+  process: 60     # the same process, or a process and its parent
+  user: 30        # the same person, service account or AI agent, on any host
+  source_ip: 30   # the same remote address
+  connection: 2   # the same client address and port; ports are reused quickly
+  resource: 30    # the same resource; only for events that name no user
+  host: 10        # the same host; only for events that name no user
