@@ -15,7 +15,7 @@ from pathlib import Path
 from uuid import UUID
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import settings
 from app.core.database import SessionLocal
@@ -39,7 +39,11 @@ from app.evaluation.validate_labels import (
     load_split,
 )
 from app.graph.queries import LIMITS_FILE, find_complete_paths, load_limits
-from app.models import EvaluationRun, SecurityEvent
+from app.llm.gemini import client_for
+from app.llm.provider import LLMError
+from app.models import EvaluationRun, Incident, IncidentEvent, SecurityEvent
+from app.orchestration.agents import INVESTIGATOR
+from app.orchestration.workflow import investigate, start_run
 from app.schemas.graph import GraphEdge
 from app.schemas.labels import VERIFIED, Relationship, ScenarioLabel
 from app.threat_intelligence.lookup import techniques
@@ -183,6 +187,51 @@ def evaluate_techniques(session: Session, label: ScenarioLabel) -> dict:
     }
 
 
+def _stored_incident(session: Session, scenario_id: str) -> UUID:
+    """The incident with the highest risk. An analyst would open this one first."""
+    query = (
+        select(Incident.id)
+        .join(IncidentEvent)
+        .join(SecurityEvent)
+        .where(SecurityEvent.dataset_id == scenario_id)
+        .order_by(Incident.risk_score.desc().nulls_last())
+    )
+    incident_id = session.scalar(query.limit(1))
+    if incident_id is None:
+        raise EvaluationRefused(f"{scenario_id} has no incident; run scripts/correlate.py first")
+    return incident_id
+
+
+def evaluate_investigator(session: Session, label: ScenarioLabel) -> dict:
+    """Let the Threat Investigator work on the stored incident with the real model."""
+    sessions = sessionmaker(session.get_bind(), join_transaction_mode="create_savepoint")
+    try:
+        clients = {INVESTIGATOR: client_for(INVESTIGATOR)}
+    except LLMError as error:
+        raise EvaluationRefused(str(error)) from None
+    run = start_run(session, _stored_incident(session, label.scenario_id), sessions, clients)
+    session.commit()
+    result = investigate(run)
+    query = select(SecurityEvent).where(SecurityEvent.dataset_id == label.scenario_id)
+    events = {event.event_id: event for event in session.scalars(query)}
+    relevant = set(result.output.relevant_event_ids) if result.output else set()
+    measure, details = _score_events(events, relevant, label)
+    return {
+        "events": len(events),
+        "measures": {"relevant events": measure},
+        "details": {"relevant events": details},
+        "investigation": {
+            "model": clients[INVESTIGATOR].model,
+            "status": result.status,
+            "error": result.error,
+            "tool_calls": result.tool_calls,
+            "tokens": result.input_tokens + result.output_tokens,
+            "cost_usd": result.cost_usd,
+            "seconds": result.seconds,
+        },
+    }
+
+
 def file_hash(file: Path) -> str:
     return hashlib.sha256(file.read_bytes()).hexdigest()
 
@@ -193,6 +242,7 @@ MODULES: dict[str, tuple[Callable[[Session, ScenarioLabel], dict], list[Path]]] 
     "correlation": (evaluate_correlation, [RULES_FILE, SETTINGS_FILE]),
     "graph": (evaluate_graph, [RULES_FILE, SETTINGS_FILE, RISK_FILE, LIMITS_FILE]),
     "techniques": (evaluate_techniques, [RULES_FILE, SETTINGS_FILE, MAPPING_FILE]),
+    "investigator": (evaluate_investigator, [RULES_FILE, SETTINGS_FILE]),
 }
 
 

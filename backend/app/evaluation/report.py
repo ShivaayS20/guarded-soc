@@ -12,6 +12,7 @@ MEASURES = (
     "graph edges",
     "attack paths",
     "techniques",
+    "relevant events",
 )
 TRACKS = {"host": "Track A (public OTRF host data)", "app_ai": "Track B (synthetic data)"}
 
@@ -110,11 +111,22 @@ def _technique_sections(results: dict, scenario_ids: list[str]) -> list[str]:
     ]
 
 
+def _usage_section(results: dict, scenario_ids: list[str]) -> str:
+    keys = ("model", "status", "tool_calls", "tokens", "cost_usd", "seconds", "error")
+    rows = [
+        [name, *(run[key] if run[key] is not None else "" for key in keys)]
+        for name in scenario_ids
+        for run in [results["per_scenario"][name]["investigation"]]
+    ]
+    header = ["Scenario", "Model", "Result", "Tool calls", "Tokens", "Cost in USD", "Seconds"]
+    return table([*header, "Error"], rows)
+
+
 def _findings(run: EvaluationRun) -> list[str]:
     """What was missed or wrong, and what this run does not cover."""
     missing = (
-        "Response actions, agent results, end-to-end results and cost are not part of this run, "
-        "because those modules do not exist yet."
+        "Agent results and cost have their own module, `investigator`. Response actions and "
+        "end-to-end results do not exist yet."
     )
     if run.module == "graph":
         return [
@@ -134,6 +146,16 @@ def _findings(run: EvaluationRun) -> list[str]:
             "## Not measured in this run",
             "Detection and correlation have their own module, `correlation`, and graph paths have "
             f"`graph`. {missing}",
+        ]
+    if run.module == "investigator":
+        return [
+            "## Use of the model",
+            "Costs are at list price. A model can answer differently each time, so small "
+            "differences between runs mean nothing.",
+            _usage_section(run.results, run.scenario_ids),
+            "## Missed and wrong events",
+            "Events are written as host/log/record number.",
+            _details_section(run.results, run.scenario_ids),
         ]
     return [
         "## Missed and wrong events",
@@ -182,7 +204,7 @@ def render(run: EvaluationRun) -> str:
         "## Configuration",
         f"- Run date: {run.created_at:%Y-%m-%d %H:%M} UTC\n- Code commit: `{run.code_commit}`\n"
         f"- Dataset version: `{run.dataset_version}`\n- Label type: `{run.label_type}`\n"
-        "- Models and prompts: none, this module is deterministic\n- Settings (SHA-256):\n"
+        "- Settings (SHA-256):\n"
         + "\n".join(settings),
     ]
     if "verified" in run.label_type:

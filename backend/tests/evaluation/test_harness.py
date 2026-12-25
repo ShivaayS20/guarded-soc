@@ -3,16 +3,21 @@ import sys
 import pytest
 from sqlalchemy import func, select
 
+from app.agents.loop import SUBMIT
 from app.core.config import settings
+from app.correlation.incidents import create_incidents
 from app.evaluation import harness
 from app.evaluation.harness import EvaluationRefused, choose_scenarios, run
 from app.evaluation.report import render
 from app.ingestion.ingest import ingest
 from app.ingestion.scenarios import open_scenario
+from app.llm.provider import LLMError
 from app.models import EvaluationRun, SecurityEvent
+from app.policies.seed import load_config, seed
 from app.threat_intelligence.lookup import clear_cache
 from app.threat_intelligence.stix_ingest import load_attack
 from tests.evaluation.helpers import RUN_KEY, add_event, make_label, write_dataset
+from tests.fake_llm import FakeLLM, calls
 from tests.threat_intelligence.conftest import BUNDLE
 
 SPLIT = {"development": ["S1", "S2"], "held_out": ["H1"]}
@@ -168,3 +173,32 @@ def test_technique_run_scores_and_reports_the_candidates(session, tmp_path):
     right = "T1547.001 Registry Run Keys / Startup Folder"
     assert f"| S1 | {right} | T1110 Brute Force | none |" in text
     assert "version: 20.2" in text
+
+
+@pytest.mark.parametrize("fails", [False, True])
+def test_investigator_run_scores_findings_and_reports_the_use(
+    session, tmp_path, monkeypatch, fails
+):
+    seed(session, load_config())
+    hit, extra, other = (add_event(session, "S1", text) for text in (RUN_KEY, "a", "b"))
+    write_dataset(tmp_path, SPLIT, [make_label(hit.event_id, extra.event_id)])
+    create_incidents(session, "S1")
+    output = {
+        "summary": {"statement": "x", "event_ids": [str(hit.event_id)]},
+        "relevant_event_ids": [str(hit.event_id), str(other.event_id)],
+        "timeline": [],
+        "affected_entities": [],
+        "missing_evidence": [],
+    }
+    last = LLMError("no quota") if fails else calls((SUBMIT, output))
+    model = FakeLLM([calls(("search_events", {})), last])
+    monkeypatch.setattr(harness, "client_for", lambda agent_id: model)
+
+    result = run(session, "investigator", "abc", tmp_path)
+
+    row = result.results["per_scenario"]["S1"]["measures"]["relevant events"]
+    assert (row["tp"], row["fp"], row["fn"]) == ((0, 0, 1) if fails else (1, 1, 0))
+    session.refresh(result)
+    text = render(result)
+    assert ("| failed | 1 | 1100 |" if fails else "| completed | 1 | 2200 |") in text
+    assert ("no quota" in text) == fails
