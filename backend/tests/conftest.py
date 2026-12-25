@@ -6,7 +6,7 @@ from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, make_url, text
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import settings
 from app.core.database import get_session
@@ -61,6 +61,12 @@ def session(engine: Engine) -> Iterator[Session]:
         with Session(connection, join_transaction_mode="create_savepoint") as session:
             yield session
         transaction.rollback()
+
+
+@pytest.fixture
+def sessions(session: Session) -> sessionmaker[Session]:
+    """Further sessions in the same transaction, for code that opens its own."""
+    return sessionmaker(session.get_bind(), join_transaction_mode="create_savepoint")
 
 
 @pytest.fixture

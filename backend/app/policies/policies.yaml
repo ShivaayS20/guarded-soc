@@ -1,0 +1,31 @@
+# Loaded by scripts/seed_gateway.py. An agent may use only the tools listed for it.
+# Policies can only restrict more. DENY wins over REQUIRE_APPROVAL.
+
+agents:
+  threat_investigator:
+    description: Finds out what happened in an incident
+    is_internal: true
+    # Tool: highest allowed values
+    tools:
+      get_incident_context: {}
+      search_events: {limit: 50}
+      get_event_details: {}
+      get_related_events: {limit: 50, minutes: 60}
+
+tools:
+  get_incident_context: {kind: read, sensitivity: sensitive, description: "Incident, findings and linked events"}
+  search_events: {kind: read, sensitivity: sensitive, description: "Search in the events of the incident's data source"}
+  get_event_details: {kind: read, sensitivity: sensitive, description: "All recorded fields of single events"}
+  get_related_events: {kind: read, sensitivity: sensitive, description: "Events that share a process, session or connection with one event"}
+
+policies:
+  ai-agents-only-read:
+    effect: DENY
+    reason: The AI agents of GuardedSOC must not change or send anything
+    conditions:
+      agents: [threat_investigator]
+      tool_kinds: [response, outbound]
+  response-needs-approval:
+    effect: REQUIRE_APPROVAL
+    reason: Response actions need the approval of an administrator
+    conditions: {tool_kinds: [response]}
