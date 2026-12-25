@@ -1,0 +1,411 @@
+scenario_id: SDWIN-200806115603
+status: complete
+dataset:
+  source: https://github.com/OTRF/Security-Datasets
+  version: d9d40ef123d2c87d5d3df28c96bcab4f0faccc87
+checked_against: original event records
+checked_on: 2026-12-24
+summary: A Covenant agent on WORKSTATION5 used the password of pgustavo to open a PowerShell remoting
+  session on WORKSTATION6 and ran Get-Process there.
+notes:
+- This is a held-out scenario. It was labelled after the rules and correlation settings were committed,
+  and nothing was evaluated on it.
+- The logon event does not contain the source address, so there is no logged_in_from relationship.
+- The PowerShell records of the agent contain the password that OTRF used in its lab. It is not repeated
+  here.
+- 'T1078 (Valid Accounts) is left out, as in D1: the events show the use of a password, not that it was
+  stolen.'
+- 'Left out because they add no new fact: libraries loaded, process access, pipes, temporary files, and
+  DNS and LDAP lookups.'
+- 'Left out as background: Windows servicing, the mail app of another user, search indexing and time synchronisation.'
+- T1059.001 and T1057 are not listed by OTRF. They were added because the events show them.
+relevant_events:
+- event_id: 710f68fe-4fa4-5f38-9aab-b9d5a0221980
+  record: workstation5/win_powershell/1184
+  role: supporting
+  shows: The agent runs a script that builds the credential and calls Invoke-Command
+  provenance: verified
+- event_id: d45c3cbd-0b40-523f-8a37-614e5627d47c
+  record: workstation5/win_powershell/1185
+  role: supporting
+  shows: The agent runs a script that builds the credential and calls Invoke-Command
+  provenance: verified
+- event_id: 96c5a8b8-2821-5ebc-ba27-291cfddfda3b
+  record: workstation5/win_powershell/1186
+  role: supporting
+  shows: The agent runs a script that builds the credential and calls Invoke-Command
+  provenance: verified
+- event_id: bf06d8b0-45cd-50ad-9808-8bc921e2b7cb
+  record: workstation5/win_security/114402
+  role: core
+  shows: The agent process uses the credentials of pgustavo for WORKSTATION6
+  provenance: verified
+- event_id: 9b29fea7-54a8-5f03-96aa-6e010f317cd2
+  record: workstation5/win_security/114397
+  role: supporting
+  shows: WORKSTATION5 contacts the domain controller for Kerberos (port 88) (firewall log)
+  provenance: verified
+- event_id: fb05305a-05ae-574f-af81-aba8b314ff16
+  record: workstation5/win_security/114399
+  role: supporting
+  shows: WORKSTATION5 contacts the domain controller for Kerberos (port 88) (firewall log)
+  provenance: verified
+- event_id: 2dd685eb-b327-5469-8348-a844fd2512c6
+  record: workstation5/win_security/114401
+  role: supporting
+  shows: WORKSTATION5 contacts the domain controller for Kerberos (port 88) (firewall log)
+  provenance: verified
+- event_id: d115d2c2-7f99-5de0-8897-653df7e923dc
+  record: workstation5/sysmon/401057
+  role: supporting
+  shows: WORKSTATION5 contacts the domain controller for Kerberos (port 88)
+  provenance: verified
+- event_id: 6e788a04-0d76-5abb-99a9-e7ce215347ed
+  record: workstation5/sysmon/401058
+  role: supporting
+  shows: WORKSTATION5 contacts the domain controller for Kerberos (port 88)
+  provenance: verified
+- event_id: d82a6877-14bf-5f32-a341-96a0ad2e66e4
+  record: workstation5/sysmon/401059
+  role: supporting
+  shows: WORKSTATION5 contacts the domain controller for Kerberos (port 88)
+  provenance: verified
+- event_id: 844b4c05-265f-56c5-8ad0-11a25ff1d906
+  record: mordordc/win_security/444814
+  role: supporting
+  shows: MORDORDC accepts the Kerberos connection (firewall log)
+  provenance: verified
+- event_id: a4e89be3-3f76-5b43-ab12-3317d84cb911
+  record: mordordc/win_security/444815
+  role: supporting
+  shows: MORDORDC accepts the Kerberos connection (firewall log)
+  provenance: verified
+- event_id: 8e5b7c2e-aab6-5ad7-aa42-a0e5a63f9fb8
+  record: mordordc/win_security/444817
+  role: supporting
+  shows: MORDORDC accepts the Kerberos connection (firewall log)
+  provenance: verified
+- event_id: 6112f2e9-b040-5020-898e-a1dc312467b1
+  record: mordordc/sysmon/409382
+  role: supporting
+  shows: MORDORDC accepts the Kerberos connection
+  provenance: verified
+- event_id: 0c35ba2f-42cb-51b9-b094-23b45e3c3c42
+  record: mordordc/sysmon/409383
+  role: supporting
+  shows: MORDORDC accepts the Kerberos connection
+  provenance: verified
+- event_id: cc7d5b10-fc41-5b1b-aaad-07304dab86c8
+  record: mordordc/sysmon/409384
+  role: supporting
+  shows: MORDORDC accepts the Kerberos connection
+  provenance: verified
+- event_id: 34c4c476-a66e-5419-afcc-33b35bb055ef
+  record: mordordc/win_security/444816
+  role: supporting
+  shows: pgustavo gets a Kerberos ticket from 172.18.39.5
+  provenance: verified
+- event_id: 015df062-fe5b-5df8-8f16-c3fd74bea703
+  record: mordordc/win_security/444818
+  role: supporting
+  shows: pgustavo gets a Kerberos ticket for WORKSTATION6
+  provenance: verified
+- event_id: 35dbf52c-9f81-5447-9a8e-3d0b626c058b
+  record: workstation5/sysmon/401139
+  role: core
+  shows: The agent connects to WORKSTATION6 on port 5985 (PowerShell remoting)
+  provenance: verified
+- event_id: 1902b005-d6eb-5787-8a0d-46625c5b18ee
+  record: workstation5/win_security/114407
+  role: supporting
+  shows: The firewall log on WORKSTATION5 shows the same connection
+  provenance: verified
+- event_id: 5855b1cd-59cc-526b-bbd1-7b03f57a28bf
+  record: workstation6/win_security/134877
+  role: supporting
+  shows: The firewall log on WORKSTATION6 shows the same connection
+  provenance: verified
+- event_id: 42ac4ab0-fb10-5758-906b-4cf2613497fb
+  record: workstation6/sysmon/478694
+  role: supporting
+  shows: Sysmon on WORKSTATION6 shows the same connection
+  provenance: verified
+- event_id: 270f53b3-c08a-52b7-8f53-1a045aa64e72
+  record: workstation6/win_security/134878
+  role: supporting
+  shows: The new session receives administrator-level privileges
+  provenance: verified
+- event_id: b28e0da4-cdb4-5534-9d6b-9c95aff80219
+  record: workstation6/win_security/134879
+  role: core
+  shows: pgustavo logs on to WORKSTATION6 over the network
+  provenance: verified
+- event_id: 4db1115e-c51c-5c34-becf-1415f75197b0
+  record: workstation6/win_security/134880
+  role: supporting
+  shows: Group membership of the same logon
+  provenance: verified
+- event_id: 642d47da-e319-59f8-81a3-9d861c1f6823
+  record: workstation6/sysmon/478644
+  role: core
+  shows: The PowerShell remoting host starts on WORKSTATION6 as pgustavo
+  provenance: verified
+- event_id: 1c24769a-a862-5221-adbe-03edd9aa2b95
+  record: workstation6/win_security/134902
+  role: supporting
+  shows: The Security log shows the same process start
+  provenance: verified
+- event_id: 357b9c30-1f62-56da-a7bf-c813955d80a2
+  record: workstation5/win_security/114408
+  role: supporting
+  shows: The agent process uses the credentials of pgustavo again
+  provenance: verified
+- event_id: 50f054b0-5473-5ac5-b439-077578f4213f
+  record: workstation5/win_security/114416
+  role: supporting
+  shows: The agent process uses the credentials of pgustavo again
+  provenance: verified
+- event_id: 2204841e-04f6-50d5-b175-5cb8e0ef42d8
+  record: workstation5/win_security/114432
+  role: supporting
+  shows: The agent process uses the credentials of pgustavo again
+  provenance: verified
+- event_id: d662a08e-2872-5269-bfec-803f7726aca3
+  record: workstation5/win_security/114433
+  role: supporting
+  shows: The agent process uses the credentials of pgustavo again
+  provenance: verified
+- event_id: 5924401d-7019-52d0-858c-0e13e9a653e9
+  record: workstation5/sysmon/401140
+  role: supporting
+  shows: The agent opens another PowerShell remoting connection
+  provenance: verified
+- event_id: 7158eb2c-62ca-5dba-8aaf-891d2728e8af
+  record: workstation5/sysmon/401166
+  role: supporting
+  shows: The agent opens another PowerShell remoting connection
+  provenance: verified
+- event_id: 3e6e5708-8cca-5c39-be74-fb10840936be
+  record: workstation5/win_security/114410
+  role: supporting
+  shows: The agent opens another PowerShell remoting connection (firewall log)
+  provenance: verified
+- event_id: e6e092b9-3419-5482-91bd-360cf7ca31c3
+  record: workstation5/win_security/114423
+  role: supporting
+  shows: The agent opens another PowerShell remoting connection (firewall log)
+  provenance: verified
+- event_id: d4bd8752-2fff-580b-b2db-bdc7442049ff
+  record: workstation6/sysmon/478932
+  role: supporting
+  shows: WORKSTATION6 accepts another connection
+  provenance: verified
+- event_id: 3d81aed0-fcd0-5aa9-9553-b2ea48c604ad
+  record: workstation6/sysmon/479047
+  role: supporting
+  shows: WORKSTATION6 accepts another connection
+  provenance: verified
+- event_id: 9f700d99-0b8d-564a-9cb5-f4bf160f92ff
+  record: workstation6/win_security/134969
+  role: supporting
+  shows: WORKSTATION6 accepts another connection (firewall log)
+  provenance: verified
+- event_id: efebc3e6-762d-5d8e-a9cf-1aba79073d9d
+  record: workstation6/win_security/135023
+  role: supporting
+  shows: WORKSTATION6 accepts another connection (firewall log)
+  provenance: verified
+- event_id: 1876016e-62eb-5ed4-88d5-b2358097b7b5
+  record: workstation6/win_security/134970
+  role: supporting
+  shows: Privileges of a later logon of the same session
+  provenance: verified
+- event_id: 8e5d1ca3-652d-5d6e-825c-90dc0f0ecbe2
+  record: workstation6/win_security/135039
+  role: supporting
+  shows: Privileges of a later logon of the same session
+  provenance: verified
+- event_id: 6d8627e5-8ca9-5dc1-a252-edd3eacbf344
+  record: workstation6/win_security/135239
+  role: supporting
+  shows: Privileges of a later logon of the same session
+  provenance: verified
+- event_id: 3c1428d0-6c62-56be-a82f-454b1a1e953a
+  record: workstation6/win_security/135250
+  role: supporting
+  shows: Privileges of a later logon of the same session
+  provenance: verified
+- event_id: 8d159e3a-e5c8-52df-a48b-0d6566dafb9d
+  record: workstation6/win_security/134971
+  role: supporting
+  shows: Later network logon by pgustavo
+  provenance: verified
+- event_id: c1117d16-ac23-5905-939a-9006a054af56
+  record: workstation6/win_security/135040
+  role: supporting
+  shows: Later network logon by pgustavo
+  provenance: verified
+- event_id: 96bcdffd-91d5-5fa0-86da-0e7157447d2a
+  record: workstation6/win_security/135240
+  role: supporting
+  shows: Later network logon by pgustavo
+  provenance: verified
+- event_id: c833dbd6-946a-5c40-b6bb-1e5266952d68
+  record: workstation6/win_security/135251
+  role: supporting
+  shows: Later network logon by pgustavo
+  provenance: verified
+- event_id: d3bd23bc-a452-521f-8a49-d64ad37e60b7
+  record: workstation6/win_security/134972
+  role: supporting
+  shows: Group membership of a later logon
+  provenance: verified
+- event_id: 9ba4440b-1428-5fb3-85ed-2b103ec5dae0
+  record: workstation6/win_security/135041
+  role: supporting
+  shows: Group membership of a later logon
+  provenance: verified
+- event_id: b0a0e6ab-4318-5ea4-b5e8-fdf96f15d69f
+  record: workstation6/win_security/135241
+  role: supporting
+  shows: Group membership of a later logon
+  provenance: verified
+- event_id: 6d7ef620-da29-5c76-bc3c-2dbaf0781fe4
+  record: workstation6/win_security/135252
+  role: supporting
+  shows: Group membership of a later logon
+  provenance: verified
+- event_id: 990664e7-b498-5afb-9f51-514232c3c19e
+  record: workstation6/win_powershell/2073
+  role: supporting
+  shows: PowerShell starts inside the remoting host
+  provenance: verified
+- event_id: 90f886a9-8ad6-5269-bcc9-8a547a16f441
+  record: workstation6/win_powershell/2074
+  role: core
+  shows: Get-Process runs in the remoting host as pgustavo
+  provenance: verified
+- event_id: 563a2fb5-0bd3-5205-b4fa-400aeea20d95
+  record: workstation6/win_powershell/1448
+  role: supporting
+  shows: Execution details of the same command
+  provenance: verified
+- event_id: 37cb4177-3312-5133-9fca-673bc0846754
+  record: workstation6/win_security/135238
+  role: supporting
+  shows: A logon by pgustavo ends
+  provenance: verified
+- event_id: a8d1faad-c9e0-50d9-b555-3b3d192b7809
+  record: workstation6/win_security/135248
+  role: supporting
+  shows: A logon by pgustavo ends
+  provenance: verified
+- event_id: 2144f6c8-5be8-52a4-9227-740fb33c65c9
+  record: workstation6/win_security/135249
+  role: supporting
+  shows: A logon by pgustavo ends
+  provenance: verified
+- event_id: 91ed456a-3265-53e4-a286-5a2e52f7140f
+  record: workstation6/win_security/135256
+  role: supporting
+  shows: A logon by pgustavo ends
+  provenance: verified
+- event_id: 47683499-b300-5a6f-a63f-55152ac17271
+  record: workstation6/sysmon/480763
+  role: supporting
+  shows: The remoting host ends
+  provenance: verified
+- event_id: 5e91b83f-9dc2-5a37-99a0-f0831b9f39f4
+  record: workstation6/win_security/135257
+  role: supporting
+  shows: The Security log shows the remoting host ending
+  provenance: verified
+timeline:
+- bf06d8b0-45cd-50ad-9808-8bc921e2b7cb
+- 35dbf52c-9f81-5447-9a8e-3d0b626c058b
+- b28e0da4-cdb4-5534-9d6b-9c95aff80219
+- 642d47da-e319-59f8-81a3-9d861c1f6823
+- 90f886a9-8ad6-5269-bcc9-8a547a16f441
+entities:
+- type: user
+  name: pgustavo
+  provenance: verified
+- type: host
+  name: workstation5
+  provenance: verified
+- type: host
+  name: workstation6
+  provenance: verified
+- type: process
+  name: workstation5/grunthttp.exe:7240
+  provenance: verified
+- type: process
+  name: workstation6/wsmprovhost.exe:1280
+  provenance: verified
+relationships:
+- source: user:pgustavo
+  relation: executed
+  target: process:workstation5/grunthttp.exe:7240
+  event_ids:
+  - bf06d8b0-45cd-50ad-9808-8bc921e2b7cb
+  provenance: verified
+- source: process:workstation5/grunthttp.exe:7240
+  relation: connected_to
+  target: host:workstation6
+  event_ids:
+  - 35dbf52c-9f81-5447-9a8e-3d0b626c058b
+  provenance: verified
+- source: user:pgustavo
+  relation: accessed
+  target: host:workstation6
+  event_ids:
+  - b28e0da4-cdb4-5534-9d6b-9c95aff80219
+  provenance: verified
+- source: user:pgustavo
+  relation: executed
+  target: process:workstation6/wsmprovhost.exe:1280
+  event_ids:
+  - 642d47da-e319-59f8-81a3-9d861c1f6823
+  provenance: verified
+attack_paths:
+- edges:
+  - source: user:pgustavo
+    relation: executed
+    target: process:workstation5/grunthttp.exe:7240
+    event_ids:
+    - bf06d8b0-45cd-50ad-9808-8bc921e2b7cb
+    provenance: verified
+  - source: process:workstation5/grunthttp.exe:7240
+    relation: connected_to
+    target: host:workstation6
+    event_ids:
+    - 35dbf52c-9f81-5447-9a8e-3d0b626c058b
+    provenance: verified
+- edges:
+  - source: user:pgustavo
+    relation: accessed
+    target: host:workstation6
+    event_ids:
+    - b28e0da4-cdb4-5534-9d6b-9c95aff80219
+    provenance: verified
+- edges:
+  - source: user:pgustavo
+    relation: executed
+    target: process:workstation6/wsmprovhost.exe:1280
+    event_ids:
+    - 642d47da-e319-59f8-81a3-9d861c1f6823
+    provenance: verified
+techniques:
+- technique_id: T1021.006
+  event_ids:
+  - 35dbf52c-9f81-5447-9a8e-3d0b626c058b
+  - 642d47da-e319-59f8-81a3-9d861c1f6823
+  provenance: verified
+- technique_id: T1059.001
+  event_ids:
+  - 90f886a9-8ad6-5269-bcc9-8a547a16f441
+  provenance: verified
+- technique_id: T1057
+  event_ids:
+  - 90f886a9-8ad6-5269-bcc9-8a547a16f441
+  provenance: verified

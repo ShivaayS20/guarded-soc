@@ -1,0 +1,545 @@
+scenario_id: SDWIN-200904032946
+status: complete
+dataset:
+  source: https://github.com/OTRF/Security-Datasets
+  version: d9d40ef123d2c87d5d3df28c96bcab4f0faccc87
+checked_against: original event records
+checked_on: 2026-12-24
+summary: An Empire agent running as pgustavo on WORKSTATION5 changed registry values that fodhelper.exe
+  reads. Windows then started fodhelper.exe with high integrity, and it started a hidden PowerShell process
+  with the same rights. That process contacted the attacker's server and ran whoami.
+notes:
+- This is a held-out scenario. It was labelled after the rules and correlation settings were committed,
+  and nothing was evaluated on it.
+- Integrity levels in the Sysmon process events (Medium, then High) prove the raised rights.
+- Registry values are not an entity type here, so they appear only as events.
+- A second agent (process 5376) is named in the published attacker console output, but no labelled event
+  belongs to it.
+- 'Left out because they add no new fact: libraries loaded, process access, registry events of the start
+  of fodhelper.exe, temporary files, and the PowerShell records of each check-in.'
+- 'Left out as background: service start-up, Windows Update, Defender, the locked screen and Azure agents.'
+- T1059.001, T1071.001 and T1033 are not listed by OTRF. They were added because the events show them.
+relevant_events:
+- event_id: b6e51d07-10d1-5b05-9327-b4d895193e51
+  record: workstation5/sysmon/309574
+  role: core
+  shows: The agent runs whoami /groups to check the rights of the account
+  provenance: verified
+- event_id: d6c1571f-1db7-56e4-b5da-bfa85fddb09f
+  record: workstation5/win_security/74068
+  role: supporting
+  shows: The Security log shows the same process start
+  provenance: verified
+- event_id: 19b2110c-83e2-5626-a59e-6d07526fcf50
+  record: workstation5/sysmon/309606
+  role: supporting
+  shows: whoami.exe ends
+  provenance: verified
+- event_id: dbb0c74c-7881-5645-b0b4-4d7a0d9cd3ea
+  record: workstation5/win_security/74079
+  role: supporting
+  shows: The Security log shows whoami.exe ending
+  provenance: verified
+- event_id: 5cf4e677-c548-538f-9fda-8a0a275d5742
+  record: workstation5/sysmon/309612
+  role: supporting
+  shows: The agent runs whoami /groups again
+  provenance: verified
+- event_id: 9219465f-6741-57e5-98a0-f60d439bdfa0
+  record: workstation5/win_security/74080
+  role: supporting
+  shows: The Security log shows the same process start
+  provenance: verified
+- event_id: 47c15746-fb4c-5122-9425-ef721abacf89
+  record: workstation5/sysmon/309641
+  role: supporting
+  shows: whoami.exe ends
+  provenance: verified
+- event_id: 515fb7a2-c898-55a1-9e7a-644dff9a37f2
+  record: workstation5/win_security/74087
+  role: supporting
+  shows: The Security log shows whoami.exe ending
+  provenance: verified
+- event_id: ae54021d-61eb-57c2-9177-4313e2a73bca
+  record: workstation5/win_powershell/3487
+  role: supporting
+  shows: The agent reads the UAC settings
+  provenance: verified
+- event_id: 3c06741f-e7fa-5a4f-99bc-7e4dcfc3d495
+  record: workstation5/win_powershell/3488
+  role: supporting
+  shows: The agent reads the UAC settings
+  provenance: verified
+- event_id: 678a4660-154c-52cc-ba76-d778b911996d
+  record: workstation5/win_powershell/3589
+  role: supporting
+  shows: The agent reads the UAC settings
+  provenance: verified
+- event_id: c7bc3a75-0b8a-590f-814c-f63853e5429b
+  record: workstation5/win_powershell/3590
+  role: supporting
+  shows: The agent reads the UAC settings
+  provenance: verified
+- event_id: 780ad9f2-711c-597e-a5fb-9ac58d88c28b
+  record: workstation5/sysmon/309643
+  role: core
+  shows: The agent stores an encoded script in a registry value
+  provenance: verified
+- event_id: 665eae56-e19f-584b-a1e5-654c0dcbe7a7
+  record: workstation5/win_powershell/3489
+  role: supporting
+  shows: The PowerShell log shows the registry write
+  provenance: verified
+- event_id: 2c83bf41-1d3d-5b6a-9112-8272413aee65
+  record: workstation5/win_powershell/3591
+  role: supporting
+  shows: The PowerShell log shows the registry write
+  provenance: verified
+- event_id: 5f7b33ba-9d1e-5d6a-a99d-770171d53c59
+  record: workstation5/win_powershell/3490
+  role: supporting
+  shows: The agent checks whether the registry key exists
+  provenance: verified
+- event_id: 74e63e29-da40-51b1-9428-697f4aef2d91
+  record: workstation5/win_powershell/3592
+  role: supporting
+  shows: The agent checks whether the registry key exists
+  provenance: verified
+- event_id: 83d4db09-0e2e-51a9-b93a-5ce2c6c954de
+  record: workstation5/sysmon/309656
+  role: supporting
+  shows: The agent creates the registry key that fodhelper.exe reads
+  provenance: verified
+- event_id: 64d24e0b-3234-5737-b622-d6ff486a2844
+  record: workstation5/sysmon/309657
+  role: supporting
+  shows: The agent creates the registry key that fodhelper.exe reads
+  provenance: verified
+- event_id: 313e0e56-f474-5a57-a61c-963cc2fea186
+  record: workstation5/sysmon/309658
+  role: supporting
+  shows: The agent creates the registry key that fodhelper.exe reads
+  provenance: verified
+- event_id: 7d3e56bd-e929-529e-8c19-f76ec70679db
+  record: workstation5/sysmon/309659
+  role: supporting
+  shows: The agent creates the registry key that fodhelper.exe reads
+  provenance: verified
+- event_id: dac9174b-0ffe-5817-877c-51824b121f98
+  record: workstation5/win_powershell/3491
+  role: supporting
+  shows: The agent creates the registry key that fodhelper.exe reads
+  provenance: verified
+- event_id: bc2af0b8-93b0-560e-a90f-1f44438e56fe
+  record: workstation5/win_powershell/3593
+  role: supporting
+  shows: The agent creates the registry key that fodhelper.exe reads
+  provenance: verified
+- event_id: 3a503e7c-e11b-5d92-ac13-b044b3ab9cd1
+  record: workstation5/sysmon/309660
+  role: core
+  shows: The agent adds an empty DelegateExecute value, which makes Windows use the command stored next
+    to it
+  provenance: verified
+- event_id: d3ad795a-3f2b-56d9-af50-278fe5ac9399
+  record: workstation5/win_powershell/3492
+  role: supporting
+  shows: The PowerShell log shows the DelegateExecute write
+  provenance: verified
+- event_id: bb08393e-2b0c-5398-b7fa-5b753a5b0846
+  record: workstation5/win_powershell/3594
+  role: supporting
+  shows: The PowerShell log shows the DelegateExecute write
+  provenance: verified
+- event_id: 3ff9b8f1-038f-519b-b122-4aae7428608c
+  record: workstation5/sysmon/309663
+  role: core
+  shows: 'The agent sets the command that fodhelper.exe will start: hidden PowerShell'
+  provenance: verified
+- event_id: 09c1de07-b35a-56af-9ba1-20e29404633d
+  record: workstation5/win_powershell/3493
+  role: supporting
+  shows: The PowerShell log shows the command being set
+  provenance: verified
+- event_id: 88f117c5-9748-599a-ab4c-d70ab9a98815
+  record: workstation5/win_powershell/3595
+  role: supporting
+  shows: The PowerShell log shows the command being set
+  provenance: verified
+- event_id: 672f089d-b4d0-5da5-889a-212572de2b27
+  record: workstation5/win_powershell/3494
+  role: supporting
+  shows: The PowerShell log shows fodhelper.exe being started
+  provenance: verified
+- event_id: 2ad3650d-c7be-5f1f-92ce-d505802773ef
+  record: workstation5/win_powershell/3495
+  role: supporting
+  shows: The PowerShell log shows fodhelper.exe being started
+  provenance: verified
+- event_id: e19eee10-cfd4-52ea-ae52-02584e6afdf7
+  record: workstation5/win_powershell/3597
+  role: supporting
+  shows: The PowerShell log shows fodhelper.exe being started
+  provenance: verified
+- event_id: 000c84ae-af4c-5e91-8315-23747d6397d1
+  record: workstation5/sysmon/309689
+  role: supporting
+  shows: First start of fodhelper.exe with medium integrity, which Windows stops to raise its rights
+  provenance: verified
+- event_id: 8b7e079f-2f22-529c-bc29-a638e265fd07
+  record: workstation5/win_security/74088
+  role: supporting
+  shows: The Security log shows the same process start
+  provenance: verified
+- event_id: 657545e3-7964-56de-8483-9251d50c1daf
+  record: workstation5/sysmon/309693
+  role: supporting
+  shows: The first fodhelper.exe ends
+  provenance: verified
+- event_id: fc96d3f9-72b2-52f0-83c8-ae6ff79ba2e5
+  record: workstation5/win_security/74089
+  role: supporting
+  shows: The Security log shows the first fodhelper.exe ending
+  provenance: verified
+- event_id: d03affc7-3855-5377-a688-5bddc3dc9625
+  record: workstation5/sysmon/309729
+  role: supporting
+  shows: The Windows component that decides about raised rights runs
+  provenance: verified
+- event_id: 030a9c94-7f7a-5b75-8605-3b8bdf6397cb
+  record: workstation5/win_security/74101
+  role: supporting
+  shows: The Security log shows the same process start
+  provenance: verified
+- event_id: 6615401e-154c-5bcb-8a81-bd5e2a8b37d5
+  record: workstation5/sysmon/309988
+  role: core
+  shows: fodhelper.exe starts again with high integrity
+  provenance: verified
+- event_id: 3aa18a29-17be-5d02-be21-6861a1ef98d8
+  record: workstation5/win_security/74171
+  role: supporting
+  shows: The Security log shows the same process start
+  provenance: verified
+- event_id: 71069a54-ecf2-55ea-8a51-a89e958dd767
+  record: workstation5/sysmon/310259
+  role: core
+  shows: fodhelper.exe starts hidden PowerShell with high integrity
+  provenance: verified
+- event_id: 4793f306-c2b0-52f9-9691-f8396829b0fd
+  record: workstation5/win_security/74183
+  role: supporting
+  shows: The Security log shows the same process start
+  provenance: verified
+- event_id: c13e134f-0677-5edb-87fc-9d8f45993561
+  record: workstation5/sysmon/310268
+  role: supporting
+  shows: fodhelper.exe ends
+  provenance: verified
+- event_id: d1b38e0a-bc2f-51fb-a2bd-327b9b2d454f
+  record: workstation5/win_security/74184
+  role: supporting
+  shows: The Security log shows fodhelper.exe ending
+  provenance: verified
+- event_id: c5ad8493-ffa8-5374-a4b9-daa35b075b4d
+  record: workstation5/sysmon/310272
+  role: supporting
+  shows: The new PowerShell gets a console host
+  provenance: verified
+- event_id: 30584278-5ffe-5037-a43e-2208c87a6fc1
+  record: workstation5/win_security/74185
+  role: supporting
+  shows: The Security log shows the console host
+  provenance: verified
+- event_id: e1c9a866-976d-51db-b500-9fadc6d85b05
+  record: workstation5/win_security/74196
+  role: supporting
+  shows: The new PowerShell uses a sensitive privilege
+  provenance: verified
+- event_id: 50fbd320-d496-5720-b1fd-d0fc4fa17168
+  record: workstation5/win_security/74236
+  role: supporting
+  shows: The new PowerShell uses a sensitive privilege
+  provenance: verified
+- event_id: 3a5ddc58-e089-5105-97dd-9f9e646cd700
+  record: workstation5/win_powershell/3601
+  role: supporting
+  shows: The script that loads the stored payload
+  provenance: verified
+- event_id: 74a677b2-1a93-5836-a7a2-1be857e5a4fa
+  record: workstation5/win_powershell/3602
+  role: supporting
+  shows: The stored payload is read from the registry
+  provenance: verified
+- event_id: 8afad388-9a2e-5800-a866-ec4a122ed32c
+  record: workstation5/sysmon/310670
+  role: core
+  shows: The stored payload runs in another hidden PowerShell with high integrity
+  provenance: verified
+- event_id: 2acd3bd7-4468-538f-a3b5-4877222978aa
+  record: workstation5/win_security/74327
+  role: supporting
+  shows: The Security log shows the same process start
+  provenance: verified
+- event_id: 5bc7deda-d76c-5282-a972-6d70611fb527
+  record: workstation5/win_security/74372
+  role: supporting
+  shows: This PowerShell uses a sensitive privilege
+  provenance: verified
+- event_id: b4bdc837-b253-5cb7-8230-41f529ed1d40
+  record: workstation5/win_powershell/3606
+  role: supporting
+  shows: The decoded payload runs
+  provenance: verified
+- event_id: f191634b-8c34-593b-b424-f6e6afaa6d2d
+  record: workstation5/sysmon/311148
+  role: core
+  shows: The PowerShell with raised rights contacts 10.10.10.5 on port 80
+  provenance: verified
+- event_id: 7ad2a443-564f-56e5-b36b-fc8a6fff61e8
+  record: workstation5/win_security/74487
+  role: supporting
+  shows: The firewall log shows the same connection
+  provenance: verified
+- event_id: 309024d9-6e93-56a8-933d-eba21cb96794
+  record: workstation5/win_powershell/3627
+  role: supporting
+  shows: The new agent reads the network configuration
+  provenance: verified
+- event_id: 2a00f056-1f04-54ac-9d0c-1fd5609ec103
+  record: workstation5/win_powershell/3628
+  role: supporting
+  shows: The new agent reads the operating system details
+  provenance: verified
+- event_id: 9ae0b440-9fd4-5383-98ac-02a68b4f6884
+  record: workstation5/win_powershell/3566
+  role: supporting
+  shows: The first agent removes the stored payload
+  provenance: verified
+- event_id: c330a0d7-5454-572e-93ef-d70ab8935882
+  record: workstation5/win_powershell/3637
+  role: supporting
+  shows: The first agent removes the stored payload
+  provenance: verified
+- event_id: f62633ac-0dd7-50c7-beb0-c1f316f84d34
+  record: workstation5/sysmon/311190
+  role: supporting
+  shows: The agent removes the registry key again
+  provenance: verified
+- event_id: e39666a7-a9db-5d03-b033-631dfd2ebb2d
+  record: workstation5/sysmon/311191
+  role: supporting
+  shows: The agent removes the registry key again
+  provenance: verified
+- event_id: 2e75c453-b5cf-5436-86cb-75fe0fe1d73f
+  record: workstation5/sysmon/311192
+  role: supporting
+  shows: The agent removes the registry key again
+  provenance: verified
+- event_id: 5754d898-62ee-54a6-98d4-677badd5b178
+  record: workstation5/sysmon/311193
+  role: supporting
+  shows: The agent removes the registry key again
+  provenance: verified
+- event_id: d83ad026-9dd2-5ad2-ac33-bb645dd4ab3e
+  record: workstation5/win_powershell/3674
+  role: supporting
+  shows: Execution details of the whoami command
+  provenance: verified
+- event_id: 5917fc3e-c662-514b-883d-f1aa20205bcf
+  record: workstation5/win_powershell/3729
+  role: supporting
+  shows: The new agent receives the command whoami
+  provenance: verified
+- event_id: 7230de97-d007-500f-b24c-378d8aff1844
+  record: workstation5/sysmon/312133
+  role: core
+  shows: The new agent runs whoami.exe with high integrity
+  provenance: verified
+- event_id: da7909c0-d735-5fc9-ad94-4ffe7e414fd1
+  record: workstation5/win_security/74639
+  role: supporting
+  shows: The Security log shows the same process start
+  provenance: verified
+- event_id: a30034c0-320c-5d69-86f8-a7455bd43ea9
+  record: workstation5/sysmon/312162
+  role: supporting
+  shows: whoami.exe ends
+  provenance: verified
+- event_id: 77fe2fc8-ea16-53e9-9c41-6222d45300c0
+  record: workstation5/win_security/74645
+  role: supporting
+  shows: The Security log shows whoami.exe ending
+  provenance: verified
+timeline:
+- b6e51d07-10d1-5b05-9327-b4d895193e51
+- 780ad9f2-711c-597e-a5fb-9ac58d88c28b
+- 3a503e7c-e11b-5d92-ac13-b044b3ab9cd1
+- 3ff9b8f1-038f-519b-b122-4aae7428608c
+- 6615401e-154c-5bcb-8a81-bd5e2a8b37d5
+- 71069a54-ecf2-55ea-8a51-a89e958dd767
+- 8afad388-9a2e-5800-a866-ec4a122ed32c
+- f191634b-8c34-593b-b424-f6e6afaa6d2d
+- 7230de97-d007-500f-b24c-378d8aff1844
+entities:
+- type: user
+  name: pgustavo
+  provenance: verified
+- type: host
+  name: workstation5
+  provenance: verified
+- type: process
+  name: workstation5/powershell.exe:1376
+  provenance: verified
+- type: process
+  name: workstation5/fodhelper.exe:7020
+  provenance: verified
+- type: process
+  name: workstation5/powershell.exe:7820
+  provenance: verified
+- type: process
+  name: workstation5/powershell.exe:3936
+  provenance: verified
+- type: process
+  name: workstation5/whoami.exe:6504
+  provenance: verified
+- type: ip
+  name: 10.10.10.5
+  provenance: verified
+relationships:
+- source: user:pgustavo
+  relation: executed
+  target: process:workstation5/powershell.exe:1376
+  event_ids:
+  - b6e51d07-10d1-5b05-9327-b4d895193e51
+  provenance: verified
+- source: process:workstation5/powershell.exe:1376
+  relation: executed
+  target: process:workstation5/fodhelper.exe:7020
+  event_ids:
+  - 6615401e-154c-5bcb-8a81-bd5e2a8b37d5
+  provenance: verified
+- source: process:workstation5/fodhelper.exe:7020
+  relation: executed
+  target: process:workstation5/powershell.exe:7820
+  event_ids:
+  - 71069a54-ecf2-55ea-8a51-a89e958dd767
+  provenance: verified
+- source: process:workstation5/powershell.exe:7820
+  relation: executed
+  target: process:workstation5/powershell.exe:3936
+  event_ids:
+  - 8afad388-9a2e-5800-a866-ec4a122ed32c
+  provenance: verified
+- source: process:workstation5/powershell.exe:3936
+  relation: connected_to
+  target: ip:10.10.10.5
+  event_ids:
+  - f191634b-8c34-593b-b424-f6e6afaa6d2d
+  provenance: verified
+- source: process:workstation5/powershell.exe:3936
+  relation: executed
+  target: process:workstation5/whoami.exe:6504
+  event_ids:
+  - 7230de97-d007-500f-b24c-378d8aff1844
+  provenance: verified
+- source: user:pgustavo
+  relation: escalated_privileges
+  target: host:workstation5
+  event_ids:
+  - 6615401e-154c-5bcb-8a81-bd5e2a8b37d5
+  - 71069a54-ecf2-55ea-8a51-a89e958dd767
+  provenance: verified
+attack_paths:
+- edges:
+  - source: user:pgustavo
+    relation: executed
+    target: process:workstation5/powershell.exe:1376
+    event_ids:
+    - b6e51d07-10d1-5b05-9327-b4d895193e51
+    provenance: verified
+  - source: process:workstation5/powershell.exe:1376
+    relation: executed
+    target: process:workstation5/fodhelper.exe:7020
+    event_ids:
+    - 6615401e-154c-5bcb-8a81-bd5e2a8b37d5
+    provenance: verified
+  - source: process:workstation5/fodhelper.exe:7020
+    relation: executed
+    target: process:workstation5/powershell.exe:7820
+    event_ids:
+    - 71069a54-ecf2-55ea-8a51-a89e958dd767
+    provenance: verified
+  - source: process:workstation5/powershell.exe:7820
+    relation: executed
+    target: process:workstation5/powershell.exe:3936
+    event_ids:
+    - 8afad388-9a2e-5800-a866-ec4a122ed32c
+    provenance: verified
+  - source: process:workstation5/powershell.exe:3936
+    relation: connected_to
+    target: ip:10.10.10.5
+    event_ids:
+    - f191634b-8c34-593b-b424-f6e6afaa6d2d
+    provenance: verified
+- edges:
+  - source: user:pgustavo
+    relation: executed
+    target: process:workstation5/powershell.exe:1376
+    event_ids:
+    - b6e51d07-10d1-5b05-9327-b4d895193e51
+    provenance: verified
+  - source: process:workstation5/powershell.exe:1376
+    relation: executed
+    target: process:workstation5/fodhelper.exe:7020
+    event_ids:
+    - 6615401e-154c-5bcb-8a81-bd5e2a8b37d5
+    provenance: verified
+  - source: process:workstation5/fodhelper.exe:7020
+    relation: executed
+    target: process:workstation5/powershell.exe:7820
+    event_ids:
+    - 71069a54-ecf2-55ea-8a51-a89e958dd767
+    provenance: verified
+  - source: process:workstation5/powershell.exe:7820
+    relation: executed
+    target: process:workstation5/powershell.exe:3936
+    event_ids:
+    - 8afad388-9a2e-5800-a866-ec4a122ed32c
+    provenance: verified
+  - source: process:workstation5/powershell.exe:3936
+    relation: executed
+    target: process:workstation5/whoami.exe:6504
+    event_ids:
+    - 7230de97-d007-500f-b24c-378d8aff1844
+    provenance: verified
+- edges:
+  - source: user:pgustavo
+    relation: escalated_privileges
+    target: host:workstation5
+    event_ids:
+    - 6615401e-154c-5bcb-8a81-bd5e2a8b37d5
+    - 71069a54-ecf2-55ea-8a51-a89e958dd767
+    provenance: verified
+techniques:
+- technique_id: T1548.002
+  event_ids:
+  - 3a503e7c-e11b-5d92-ac13-b044b3ab9cd1
+  - 3ff9b8f1-038f-519b-b122-4aae7428608c
+  - 6615401e-154c-5bcb-8a81-bd5e2a8b37d5
+  - 71069a54-ecf2-55ea-8a51-a89e958dd767
+  provenance: verified
+- technique_id: T1059.001
+  event_ids:
+  - 71069a54-ecf2-55ea-8a51-a89e958dd767
+  - 8afad388-9a2e-5800-a866-ec4a122ed32c
+  provenance: verified
+- technique_id: T1071.001
+  event_ids:
+  - f191634b-8c34-593b-b424-f6e6afaa6d2d
+  provenance: verified
+- technique_id: T1033
+  event_ids:
+  - b6e51d07-10d1-5b05-9327-b4d895193e51
+  - 7230de97-d007-500f-b24c-378d8aff1844
+  provenance: verified
