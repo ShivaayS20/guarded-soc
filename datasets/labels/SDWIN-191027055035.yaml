@@ -1,0 +1,348 @@
+scenario_id: SDWIN-191027055035
+status: complete
+dataset:
+  source: https://github.com/OTRF/Security-Datasets
+  version: d9d40ef123d2c87d5d3df28c96bcab4f0faccc87
+checked_against: original event records
+checked_on: 2026-12-24
+summary: Someone with the password of pgustavo connected to WORKSTATION5 through Remote Desktop from 1.2.3.4,
+  started Task Manager with administrator rights and used it to write the memory of LSASS, which holds
+  passwords and hashes, to a file.
+notes:
+- This is a held-out scenario. It was labelled after the rules, the correlation settings and the graph
+  code were committed, and nothing was evaluated on it.
+- 1.2.3.4 is the client address in the published dataset. It was probably replaced before publication.
+- Most Sysmon events here have no process ID. The ID of Task Manager comes from the Security log, and
+  the one of LSASS from a logon record.
+- 'Left out because Task Manager opens every process when it starts: its earlier reads of LSASS and of
+  all other processes, 15 seconds before the dump.'
+- 'Left out because they add no new fact: libraries loaded, registry events, disk reads, prefetch files
+  and the start of the desktop session.'
+- 'Left out as background: Cortana, group policy updates and the logons they cause on the domain controller.'
+- T1021.001 is not listed by OTRF. It was added because the events show it.
+relevant_events:
+- event_id: 90c43fb7-3e16-5acd-964a-7624eef5c04f
+  record: workstation5/sysmon/3402887
+  role: core
+  shows: WORKSTATION5 receives a Remote Desktop connection (port 3389) from 1.2.3.4
+  provenance: verified
+- event_id: 4476e0f2-bd81-57fe-aec7-81b8923278ef
+  record: workstation5/win_security/821600
+  role: supporting
+  shows: The firewall log shows the same connection
+  provenance: verified
+- event_id: 983c3b00-a9f1-54d8-8729-35273587a62d
+  record: workstation5/win_security/821611
+  role: supporting
+  shows: The new session receives administrator-level privileges
+  provenance: verified
+- event_id: 24a5630b-7de5-5ef9-b2aa-78153865fa85
+  record: workstation5/win_security/821612
+  role: core
+  shows: pgustavo logs on to WORKSTATION5 from 1.2.3.4
+  provenance: verified
+- event_id: 7c6bb1b8-fe63-53f9-a633-eb833bca22bb
+  record: workstation5/win_security/821613
+  role: supporting
+  shows: Group membership of the same logon
+  provenance: verified
+- event_id: 186bb7e1-8352-52d1-8f44-14e033599dcc
+  record: workstation5/win_security/821627
+  role: core
+  shows: The Remote Desktop session of pgustavo is reconnected from 1.2.3.4
+  provenance: verified
+- event_id: d8e6265d-19f7-51dd-a3da-9105fc9a6870
+  record: mordordc/win_security/2039993
+  role: supporting
+  shows: pgustavo gets a Kerberos ticket from WORKSTATION5
+  provenance: verified
+- event_id: 4bf27fb3-16ed-51bc-ad8e-f480b34b52c8
+  record: mordordc/win_security/2040004
+  role: supporting
+  shows: pgustavo gets a Kerberos ticket from WORKSTATION5
+  provenance: verified
+- event_id: 74bdaf3f-aa05-51b0-a9dd-757c3dc958d0
+  record: workstation5/win_security/821759
+  role: supporting
+  shows: Windows checks the password of pgustavo for the session from 1.2.3.4
+  provenance: verified
+- event_id: 70a1755d-3c6b-5dc5-995d-99316842feb1
+  record: workstation5/win_security/821760
+  role: supporting
+  shows: Logon that unlocks the session from 1.2.3.4
+  provenance: verified
+- event_id: 5c3dba28-ecb0-5261-9a6e-4fc5b3121a1b
+  record: workstation5/win_security/821762
+  role: supporting
+  shows: Logon that unlocks the session from 1.2.3.4
+  provenance: verified
+- event_id: 571f1999-5c9e-5e72-96b1-c6d9afa888ce
+  record: workstation5/win_security/821761
+  role: supporting
+  shows: Group membership or privileges of an unlock logon
+  provenance: verified
+- event_id: 413b765a-a77d-5c4e-99f1-f9a0379a0609
+  record: workstation5/win_security/821763
+  role: supporting
+  shows: Group membership or privileges of an unlock logon
+  provenance: verified
+- event_id: 97f34d88-5790-550e-8129-b1058ee6efbf
+  record: workstation5/win_security/821764
+  role: supporting
+  shows: Group membership or privileges of an unlock logon
+  provenance: verified
+- event_id: 4feae423-eb15-5341-962c-b703ffaf5aac
+  record: workstation5/win_security/821811
+  role: supporting
+  shows: Group membership or privileges of an unlock logon
+  provenance: verified
+- event_id: 6e481d3a-7ae7-538f-847e-72652208676f
+  record: workstation5/win_security/821813
+  role: supporting
+  shows: Group membership or privileges of an unlock logon
+  provenance: verified
+- event_id: 93f15140-b6e0-5e09-b6c9-4b97412113f9
+  record: workstation5/win_security/821814
+  role: supporting
+  shows: Group membership or privileges of an unlock logon
+  provenance: verified
+- event_id: 11765cc2-96f2-5fb7-872e-d78aeaca1c47
+  record: workstation5/win_security/821769
+  role: supporting
+  shows: The workstation is unlocked
+  provenance: verified
+- event_id: 1db87307-05d4-585b-b881-0cd70e3694c0
+  record: workstation5/win_security/821809
+  role: supporting
+  shows: Windows checks the password again while unlocking
+  provenance: verified
+- event_id: df9cd94a-43a4-5de9-9c84-3f65ddee84b4
+  record: workstation5/win_security/821810
+  role: supporting
+  shows: Logon that unlocks the session
+  provenance: verified
+- event_id: 2c723d43-57cb-5a01-a3bf-8c9425e511c3
+  record: workstation5/win_security/821812
+  role: supporting
+  shows: Logon that unlocks the session
+  provenance: verified
+- event_id: 832827d2-2c19-5ec0-b8a9-c14de18f714d
+  record: workstation5/win_security/821770
+  role: supporting
+  shows: An unlock logon ends
+  provenance: verified
+- event_id: 28c8ef23-91ff-57af-987c-e250636917c7
+  record: workstation5/win_security/821771
+  role: supporting
+  shows: An unlock logon ends
+  provenance: verified
+- event_id: 81151ce4-1f9f-5626-9810-a7f43e9440d3
+  record: workstation5/win_security/821815
+  role: supporting
+  shows: An unlock logon ends
+  provenance: verified
+- event_id: dbb5eb61-39fd-5247-8d70-e53d14f64fb0
+  record: workstation5/win_security/821822
+  role: supporting
+  shows: An unlock logon ends
+  provenance: verified
+- event_id: ff13118b-fb22-5093-97ef-ddbbd42aad1c
+  record: workstation5/sysmon/3405383
+  role: supporting
+  shows: First start of Task Manager with medium integrity
+  provenance: verified
+- event_id: 0fa35025-ab9d-5744-a5c1-ccf0551992ef
+  record: workstation5/win_security/821912
+  role: supporting
+  shows: The Security log shows the same process start
+  provenance: verified
+- event_id: 9a9a357d-c075-51a3-85c3-ed3f4338cc98
+  record: workstation5/sysmon/3405429
+  role: supporting
+  shows: The first Task Manager ends
+  provenance: verified
+- event_id: a6f8e96b-64ae-539a-90f4-b5b6452e4890
+  record: workstation5/win_security/821913
+  role: supporting
+  shows: The Security log shows the first Task Manager ending
+  provenance: verified
+- event_id: 46b8f383-befd-5520-8db6-0904cc6a6001
+  record: workstation5/sysmon/3405444
+  role: supporting
+  shows: Windows asks whether Task Manager may use administrator rights
+  provenance: verified
+- event_id: 00020e94-2ec5-55b0-9c3b-8727b22adb16
+  record: workstation5/win_security/821914
+  role: supporting
+  shows: The Security log shows the same process start
+  provenance: verified
+- event_id: 38495f88-c987-5b38-a218-d865c5bd89ce
+  record: workstation5/sysmon/3405712
+  role: core
+  shows: Task Manager starts again with high integrity
+  provenance: verified
+- event_id: d744507d-c11e-5670-85ff-2f1566bc54f0
+  record: workstation5/win_security/821984
+  role: supporting
+  shows: The Security log shows the same process start
+  provenance: verified
+- event_id: e3f54ba4-5bb6-55dc-b739-9113c665a7d2
+  record: workstation5/win_security/822101
+  role: supporting
+  shows: The Security log shows Task Manager opening LSASS
+  provenance: verified
+- event_id: 6efbdfbe-c095-503e-9b3b-21810a93d681
+  record: workstation5/win_security/822104
+  role: supporting
+  shows: The Security log shows Task Manager opening LSASS
+  provenance: verified
+- event_id: e9680b32-650f-5375-a554-456a3b1e6205
+  record: workstation5/win_security/822105
+  role: supporting
+  shows: The Security log shows Task Manager opening LSASS
+  provenance: verified
+- event_id: b9b72e3c-08ae-5f82-9eb9-71196df0d04f
+  record: workstation5/win_security/822107
+  role: supporting
+  shows: The Security log shows Task Manager opening LSASS
+  provenance: verified
+- event_id: 0c62d9e7-389a-510d-87a0-2de0c1a5eeb8
+  record: workstation5/sysmon/3407009
+  role: core
+  shows: Task Manager opens LSASS with full access
+  provenance: verified
+- event_id: ba838ae4-a48f-5cbf-9722-e082ee58a483
+  record: workstation5/sysmon/3407010
+  role: core
+  shows: Task Manager writes lsass.DMP
+  provenance: verified
+- event_id: f63ac4b7-7857-5717-87c6-628b2f5c7434
+  record: workstation5/sysmon/3407019
+  role: supporting
+  shows: Task Manager opens LSASS with full access again
+  provenance: verified
+- event_id: a4de6235-9475-59ea-bf7c-dc84cc01a1c0
+  record: workstation5/sysmon/3407178
+  role: supporting
+  shows: Task Manager ends
+  provenance: verified
+- event_id: 6048c57f-4cd5-54ca-bef2-41557a99ae8c
+  record: workstation5/win_security/822171
+  role: supporting
+  shows: The Security log shows Task Manager ending
+  provenance: verified
+timeline:
+- 90c43fb7-3e16-5acd-964a-7624eef5c04f
+- 24a5630b-7de5-5ef9-b2aa-78153865fa85
+- 186bb7e1-8352-52d1-8f44-14e033599dcc
+- 38495f88-c987-5b38-a218-d865c5bd89ce
+- 0c62d9e7-389a-510d-87a0-2de0c1a5eeb8
+- ba838ae4-a48f-5cbf-9722-e082ee58a483
+entities:
+- type: user
+  name: pgustavo
+  provenance: verified
+- type: host
+  name: workstation5
+  provenance: verified
+- type: ip
+  name: 1.2.3.4
+  provenance: verified
+- type: process
+  name: workstation5/taskmgr.exe:624
+  provenance: verified
+- type: process
+  name: workstation5/lsass.exe:744
+  provenance: verified
+- type: file
+  name: workstation5/c:\users\pgustavo\appdata\local\temp\lsass.dmp
+  provenance: verified
+relationships:
+- source: ip:1.2.3.4
+  relation: connected_to
+  target: host:workstation5
+  event_ids:
+  - 90c43fb7-3e16-5acd-964a-7624eef5c04f
+  provenance: verified
+- source: user:pgustavo
+  relation: logged_in_from
+  target: ip:1.2.3.4
+  event_ids:
+  - 24a5630b-7de5-5ef9-b2aa-78153865fa85
+  provenance: verified
+- source: user:pgustavo
+  relation: accessed
+  target: host:workstation5
+  event_ids:
+  - 24a5630b-7de5-5ef9-b2aa-78153865fa85
+  provenance: verified
+- source: user:pgustavo
+  relation: executed
+  target: process:workstation5/taskmgr.exe:624
+  event_ids:
+  - 38495f88-c987-5b38-a218-d865c5bd89ce
+  provenance: verified
+- source: process:workstation5/taskmgr.exe:624
+  relation: accessed
+  target: process:workstation5/lsass.exe:744
+  event_ids:
+  - 0c62d9e7-389a-510d-87a0-2de0c1a5eeb8
+  provenance: verified
+- source: process:workstation5/taskmgr.exe:624
+  relation: accessed
+  target: file:workstation5/c:\users\pgustavo\appdata\local\temp\lsass.dmp
+  event_ids:
+  - ba838ae4-a48f-5cbf-9722-e082ee58a483
+  provenance: verified
+attack_paths:
+- edges:
+  - source: user:pgustavo
+    relation: logged_in_from
+    target: ip:1.2.3.4
+    event_ids:
+    - 24a5630b-7de5-5ef9-b2aa-78153865fa85
+    provenance: verified
+  - source: ip:1.2.3.4
+    relation: connected_to
+    target: host:workstation5
+    event_ids:
+    - 90c43fb7-3e16-5acd-964a-7624eef5c04f
+    provenance: verified
+- edges:
+  - source: user:pgustavo
+    relation: executed
+    target: process:workstation5/taskmgr.exe:624
+    event_ids:
+    - 38495f88-c987-5b38-a218-d865c5bd89ce
+    provenance: verified
+  - source: process:workstation5/taskmgr.exe:624
+    relation: accessed
+    target: process:workstation5/lsass.exe:744
+    event_ids:
+    - 0c62d9e7-389a-510d-87a0-2de0c1a5eeb8
+    provenance: verified
+- edges:
+  - source: user:pgustavo
+    relation: executed
+    target: process:workstation5/taskmgr.exe:624
+    event_ids:
+    - 38495f88-c987-5b38-a218-d865c5bd89ce
+    provenance: verified
+  - source: process:workstation5/taskmgr.exe:624
+    relation: accessed
+    target: file:workstation5/c:\users\pgustavo\appdata\local\temp\lsass.dmp
+    event_ids:
+    - ba838ae4-a48f-5cbf-9722-e082ee58a483
+    provenance: verified
+techniques:
+- technique_id: T1003.001
+  event_ids:
+  - 0c62d9e7-389a-510d-87a0-2de0c1a5eeb8
+  - ba838ae4-a48f-5cbf-9722-e082ee58a483
+  provenance: verified
+- technique_id: T1021.001
+  event_ids:
+  - 90c43fb7-3e16-5acd-964a-7624eef5c04f
+  - 24a5630b-7de5-5ef9-b2aa-78153865fa85
+  - 186bb7e1-8352-52d1-8f44-14e033599dcc
+  provenance: verified
