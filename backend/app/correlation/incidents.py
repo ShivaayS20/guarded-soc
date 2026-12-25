@@ -4,7 +4,9 @@ Running it again on the same events changes nothing.
 """
 
 from collections import Counter
+from collections.abc import Iterable
 
+import networkx as nx
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -40,21 +42,28 @@ def score_incident(
     return True
 
 
-def _refresh(
-    session: Session, incident: Incident, rules: list[Rule], settings: RiskSettings
-) -> bool:
-    """Update the score and the graph from the stored events. Return whether anything changed."""
-    events = repository.incident_events(session, incident.id)
-    detections = detect(events, rules)
+def incident_graph(
+    events: Iterable[SecurityEvent], detections: list[Detection], settings: RiskSettings
+) -> nx.MultiDiGraph:
     escalations = {
         event_id
         for detection in detections
         if detection.rule_id in settings.privilege_escalation.rules
         for event_id in detection.event_ids
     }
+    return build_graph(events, escalations)
+
+
+def _refresh(
+    session: Session, incident: Incident, rules: list[Rule], settings: RiskSettings
+) -> bool:
+    """Update the score and the graph from the stored events. Return whether anything changed."""
+    events = repository.incident_events(session, incident.id)
+    detections = detect(events, rules)
     repository.add_entities(session, entities_in(events))
     rescored = score_incident(session, incident, events, detections, settings)
-    return save_graph(session, incident.id, build_graph(events, escalations)) or rescored
+    graph = incident_graph(events, detections, settings)
+    return save_graph(session, incident.id, graph) or rescored
 
 
 def save_incident(session: Session, found: CorrelatedIncident) -> tuple[Incident, str]:

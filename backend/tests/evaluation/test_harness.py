@@ -3,9 +3,13 @@ import sys
 import pytest
 from sqlalchemy import func, select
 
+from app.core.config import settings
 from app.evaluation import harness
 from app.evaluation.harness import EvaluationRefused, choose_scenarios, run
-from app.models import EvaluationRun
+from app.evaluation.report import render
+from app.ingestion.ingest import ingest
+from app.ingestion.scenarios import open_scenario
+from app.models import EvaluationRun, SecurityEvent
 from tests.evaluation.helpers import RUN_KEY, add_event, make_label, write_dataset
 
 SPLIT = {"development": ["S1", "S2"], "held_out": ["H1"]}
@@ -99,3 +103,40 @@ def test_attack_without_an_incident_is_a_miss(session, tmp_path):
     measures = result.results["per_scenario"]["S1"]["measures"]
     assert [measures["incidents"][name] for name in ("tp", "fp", "fn")] == [0, 1, 1]
     assert [measures["incident events"][name] for name in ("tp", "fp", "fn")] == [0, 0, 1]
+
+
+def test_graph_run_scores_relationships_and_paths(session, tmp_path):
+    """The graph is user -accessed-> database -transferred_data_to-> address."""
+    scenario = "SYN-DB-MALICIOUS"
+    ingest(session, open_scenario(scenario, settings.datasets_dir), scenario, tmp_path)
+    first, second = session.scalars(select(SecurityEvent).limit(2))
+    label = make_label(first.event_id, second.event_id, scenario)
+    for item, event in zip(label["relevant_events"], (first, second), strict=True):
+        item["record"] = f"{event.host}/{event.source_type}/{event.source_event_id}"
+    names = [("user", "svc_reporting"), ("database", "orders-db"), ("ip", "10.20.7.99")]
+    names.append(("user", "eve"))
+    label["entities"] = [{"type": a, "name": b, "provenance": "verified"} for a, b in names]
+    user, database, address, eve = (f"{kind}:{name}" for kind, name in names)
+    edge = label["relationships"][0]
+    accessed = edge | {"source": user, "target": database}
+    sent = edge | {"source": database, "relation": "transferred_data_to", "target": address}
+    never_seen = edge | {"source": eve, "target": database}
+    label["relationships"] = [accessed, never_seen]
+    label["attack_paths"] = [{"edges": [accessed, sent]}, {"edges": [never_seen]}]
+    write_dataset(tmp_path, {"development": [scenario], "held_out": []}, [label])
+
+    result = run(session, "graph", "abc", tmp_path)
+
+    row = result.results["per_scenario"][scenario]
+    counts = {name: (m["tp"], m["fp"], m["fn"]) for name, m in row["measures"].items()}
+    assert counts == {"graph edges": (1, 1, 1), "attack paths": (1, 0, 1)}
+    assert row["measures"]["attack paths"]["false_confirmed_rate"] == 0
+    assert row["graph_details"]["attack paths"]["missed"] == [f"{eve} accessed {database}"]
+    assert set(result.configuration["settings"]) == {
+        "rules.yaml",
+        "correlation.yaml",
+        "risk.yaml",
+        "queries.yaml",
+    }
+    session.refresh(result)
+    assert f"`{eve} accessed {database}`" in render(result)

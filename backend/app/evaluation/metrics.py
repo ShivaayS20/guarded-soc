@@ -19,10 +19,34 @@ def compare(found: set, expected: set, ignored: frozenset | set = frozenset()) -
     )
 
 
+def compare_paths(found: dict[tuple, bool], expected: set[tuple]) -> dict:
+    """Score paths. `found` says for each path whether it was reported as confirmed.
+
+    A path is right only if it has the same relationships in the same order as an expected one.
+    """
+    confirmed = {path for path, is_confirmed in found.items() if is_confirmed}
+    return compare(set(found), expected) | false_confirmed(
+        len(confirmed), len(confirmed - expected)
+    )
+
+
+def false_confirmed(confirmed: int, wrong: int) -> dict:
+    """The share of paths reported as confirmed that are not in the label."""
+    return {
+        "confirmed": confirmed,
+        "false_confirmed": wrong,
+        "false_confirmed_rate": wrong / confirmed if confirmed else None,
+    }
+
+
 def aggregate(results: Iterable[dict]) -> dict:
     """Micro: score the summed counts. Macro: average the values that are defined."""
     results = list(results)
     micro = scores(*(sum(result[key] for result in results) for key in ("tp", "fp", "fn")))
+    if results and "confirmed" in results[0]:
+        micro |= false_confirmed(
+            *(sum(result[key] for result in results) for key in ("confirmed", "false_confirmed"))
+        )
     macro = {}
     for name in ("precision", "recall", "f1"):
         values = [result[name] for result in results if result[name] is not None]

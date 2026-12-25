@@ -20,9 +20,11 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.database import SessionLocal
 from app.correlation.correlate import SETTINGS_FILE, correlate, load_windows
+from app.correlation.incidents import incident_graph
 from app.detection.engine import Detection, detect
+from app.detection.risk import RISK_FILE, load_risk_settings
 from app.detection.rules import RULES_FILE, load_rules
-from app.evaluation.metrics import aggregate, compare, scores
+from app.evaluation.metrics import aggregate, compare, compare_paths, scores
 from app.evaluation.report import write_report
 from app.evaluation.validate_labels import (
     completion_problems,
@@ -30,8 +32,10 @@ from app.evaluation.validate_labels import (
     load_label,
     load_split,
 )
+from app.graph.queries import LIMITS_FILE, find_complete_paths, load_limits
 from app.models import EvaluationRun, SecurityEvent
-from app.schemas.labels import ScenarioLabel
+from app.schemas.graph import GraphEdge
+from app.schemas.labels import Relationship, ScenarioLabel
 
 
 class EvaluationRefused(Exception):
@@ -103,6 +107,48 @@ def evaluate_correlation(session: Session, label: ScenarioLabel) -> dict:
     return result
 
 
+def _edge(relationship: GraphEdge | Relationship) -> tuple[str, str, str]:
+    return relationship.source, relationship.relation, relationship.target
+
+
+def _path_text(path: tuple[tuple[str, str, str], ...]) -> str:
+    """For example "user:ann executed process:pc1/a.exe:5 connected_to ip:10.0.0.1"."""
+    return " ".join([path[0][0], *(f"{relation} {target}" for _, relation, target in path)])
+
+
+def evaluate_graph(session: Session, label: ScenarioLabel) -> dict:
+    """Compare the graphs of all incidents, and the complete paths in them, with the label."""
+    events, detections = _load_and_detect(session, label)
+    rules, settings, limits = load_rules(), load_risk_settings(), load_limits()
+    edges, paths = set(), {}
+    for incident in correlate(events.values(), detections, load_windows()):
+        # As for stored incidents: the rules look at the events of the incident only.
+        graph = incident_graph(incident.events, detect(incident.events, rules), settings)
+        edges |= {(source, relation, target) for source, target, relation in graph.edges(keys=True)}
+        for path in find_complete_paths(graph, limits):
+            steps = tuple(_edge(step) for step in path.steps)
+            paths[steps] = path.evidence_status == "confirmed"
+    expected_edges = {_edge(relationship) for relationship in label.relationships}
+    expected_paths = {tuple(_edge(edge) for edge in path.edges) for path in label.attack_paths}
+    return {
+        "events": len(events),
+        "measures": {
+            "graph edges": compare(edges, expected_edges),
+            "attack paths": compare_paths(paths, expected_paths),
+        },
+        "graph_details": {
+            name: {
+                "missed": sorted(_path_text(item) for item in expected - found),
+                "not_in_label": sorted(_path_text(item) for item in found - expected),
+            }
+            for name, found, expected in (
+                ("graph edges", {(edge,) for edge in edges}, {(edge,) for edge in expected_edges}),
+                ("attack paths", set(paths), expected_paths),
+            )
+        },
+    }
+
+
 def file_hash(file: Path) -> str:
     return hashlib.sha256(file.read_bytes()).hexdigest()
 
@@ -111,6 +157,7 @@ def file_hash(file: Path) -> str:
 MODULES: dict[str, tuple[Callable[[Session, ScenarioLabel], dict], list[Path]]] = {
     "detection": (evaluate_detection, [RULES_FILE]),
     "correlation": (evaluate_correlation, [RULES_FILE, SETTINGS_FILE]),
+    "graph": (evaluate_graph, [RULES_FILE, SETTINGS_FILE, RISK_FILE, LIMITS_FILE]),
 }
 
 

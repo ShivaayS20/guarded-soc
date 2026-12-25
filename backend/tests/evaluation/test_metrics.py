@@ -1,6 +1,6 @@
 import pytest
 
-from app.evaluation.metrics import aggregate, compare, scores
+from app.evaluation.metrics import aggregate, compare, compare_paths, scores
 
 
 def test_hand_computed_example():
@@ -38,3 +38,24 @@ def test_micro_and_macro_differ():
     assert result["macro"]["precision"] == 0.9
     assert result["macro"]["precision_scenarios"] == 1
     assert result["macro"]["recall"] == 0.5
+
+
+def test_paths_must_have_the_same_steps_in_the_same_order():
+    one, two = ("a", "executed", "b"), ("b", "connected_to", "c")
+    found = {(one, two): True, (one,): True, (two,): False}
+    result = compare_paths(found, {(one, two), (two, one)})
+    assert (result["tp"], result["fp"], result["fn"]) == (1, 2, 1)
+    # Two paths were called confirmed and one of them is wrong. The hypothesis does not count.
+    assert (result["confirmed"], result["false_confirmed"]) == (2, 1)
+    assert result["false_confirmed_rate"] == 0.5
+
+
+def test_false_confirmed_rate_is_undefined_without_confirmed_paths():
+    path = (("a", "executed", "b"),)
+    assert compare_paths({path: False}, set())["false_confirmed_rate"] is None
+
+
+def test_false_confirmed_rate_is_added_up_over_scenarios():
+    path, other, third = ((("a", "executed", name),) for name in "bcd")
+    rows = [compare_paths({path: True}, {path}), compare_paths({other: True, third: True}, {other})]
+    assert aggregate(rows)["micro"]["false_confirmed_rate"] == pytest.approx(1 / 3)

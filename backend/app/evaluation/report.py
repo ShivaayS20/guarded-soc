@@ -5,7 +5,7 @@ from pathlib import Path
 from app.models import EvaluationRun
 
 # The database does not keep the order of keys, so the report sets it.
-MEASURES = ("detected events", "incidents", "incident events")
+MEASURES = ("detected events", "incidents", "incident events", "graph edges", "attack paths")
 TRACKS = {"host": "Track A (public OTRF host data)", "app_ai": "Track B (synthetic data)"}
 
 
@@ -52,6 +52,59 @@ def _details_section(results: dict, scenario_ids: list[str]) -> str:
     return table(header, rows)
 
 
+def _confirmed_section(results: dict, scenario_ids: list[str]) -> str:
+    scored = [(name, results["per_scenario"][name]["measures"]) for name in scenario_ids]
+    rows = [(name, measures["attack paths"]) for name, measures in scored]
+    rows.append(("**Total**", results["aggregates"]["attack paths"]["micro"]))
+    cells = [
+        [name, row["confirmed"], row["false_confirmed"], show(row["false_confirmed_rate"])]
+        for name, row in rows
+    ]
+    header = ["Scenario", "Paths reported as confirmed", "Of these not in the label", "Rate"]
+    return table(header, cells)
+
+
+def _graph_details_section(results: dict, scenario_ids: list[str]) -> str:
+    lines = []
+    for scenario_id in scenario_ids:
+        row = results["per_scenario"][scenario_id]
+        lines.append(f"### {scenario_id}")
+        items = [
+            f"- {title}, {name}: `{item}`"
+            for name in ("graph edges", "attack paths")
+            for title, key in (("Missed", "missed"), ("Not in the label", "not_in_label"))
+            for item in row["graph_details"][name][key]
+        ]
+        lines.append("\n".join(items) or "Nothing missed and nothing extra.")
+    return "\n\n".join(lines)
+
+
+def _findings(run: EvaluationRun) -> list[str]:
+    """What was missed or wrong, and what this run does not cover."""
+    missing = (
+        "ATT&CK techniques, response actions, agent results, end-to-end results and cost are not "
+        "part of this run, because those modules do not exist yet."
+    )
+    if run.module == "graph":
+        return [
+            "## False confirmed paths",
+            "A confirmed path is one in which every step has a supporting event. The step did "
+            "happen, but the path need not belong to the attack.",
+            _confirmed_section(run.results, run.scenario_ids),
+            "## Missed and extra relationships and paths",
+            _graph_details_section(run.results, run.scenario_ids),
+            "## Not measured in this run",
+            f"Detection and correlation have their own module, `correlation`. {missing}",
+        ]
+    return [
+        "## Missed and wrong events",
+        "Events are written as host/log/record number.",
+        _details_section(run.results, run.scenario_ids),
+        "## Not measured in this run",
+        f"Graph paths have their own module, `graph`. {missing}",
+    ]
+
+
 def render(run: EvaluationRun) -> str:
     results, count = run.results, len(run.scenario_ids)
     excluded = [f"- `{name}`: {reason}" for name, reason in results["excluded"].items()]
@@ -85,12 +138,7 @@ def render(run: EvaluationRun) -> str:
             for name in MEASURES
             if name in results["aggregates"]
         ],
-        "## Missed and wrong events",
-        "Events are written as host/log/record number.",
-        _details_section(results, run.scenario_ids),
-        "## Not measured yet",
-        "Graph paths, ATT&CK techniques, response actions, agent results, end-to-end results and "
-        "cost are not part of this run, because those modules do not exist yet.",
+        *_findings(run),
         "## Configuration",
         f"- Run date: {run.created_at:%Y-%m-%d %H:%M} UTC\n- Code commit: `{run.code_commit}`\n"
         f"- Dataset version: `{run.dataset_version}`\n- Label type: `{run.label_type}`\n"
