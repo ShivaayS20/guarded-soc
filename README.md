@@ -2,7 +2,7 @@
 
 A multi-agent security operations platform with runtime security enforcement for AI agents.
 
-**Status:** in development. Event ingestion, deterministic detection, correlation into incidents, risk scores, attack graphs, login, an incident API and an evaluation harness work. Agents, the gateway and the UI do not exist yet.
+**Status:** in development. Event ingestion, deterministic detection, correlation into incidents, risk scores, attack graphs with path search, login, an incident API and an evaluation harness work. Agents, the gateway and the UI do not exist yet.
 
 ## Setup
 

@@ -56,9 +56,32 @@ Graphs are stored so that the API, the agents and the evaluation all use the sam
 | node `sensitivity` | `normal`, `sensitive` or `restricted`, from the asset inventory |
 | node `suspicious` | The entity takes part in an event that matched a detection rule. This is not a verdict: a victim's account is marked too. |
 
+## Queries
+
+`backend/app/graph/queries.py` has two functions. They are not API endpoints.
+
+- `get_entity_relationships`: every relationship of one entity, with its event IDs. An unknown entity is an error, because a misspelled name must not look like "there is nothing".
+- `find_complete_paths`: every path from an entity that nothing leads to, as far as it goes, shortest first. Paths follow the direction of the relationships.
+
+A path is confirmed only if every step has events. The status is computed from the steps, so no caller can set it.
+
+### Limits
+
+`queries.yaml` limits every path search. No entity is visited twice, so circles end.
+
+| Setting | Limits |
+|---|---|
+| `max_depth` | Relationships in one path |
+| `max_paths` | Paths in one answer, shortest first |
+| `max_steps` | Partial paths a search looks at |
+
+`max_paths` alone is not enough, because a search can look at very many partial paths. In a test graph of 30 hosts that all reach each other, which has more than 10 billion paths, the search still ends quickly.
+
 ## Known limits
 
 - One process opening the memory of another, and a Windows program gaining administrator rights, make no edges. Both were noticed while labelling held-out scenarios, so adding them now would tune the graph to those scenarios.
 - Registry changes and PowerShell commands make no edges, because there is no entity type for them.
 - If Windows reuses a process ID for the same program within one incident, both appear as one process.
+- A path shows what is connected, not what happened first. Each step has its times, but the search does not compare them.
+- A connection to a host does not lead on to the programs on that host, because no edge joins them. An attack that moves between hosts therefore appears as several paths.
 - Loading a graph reads all events of the incident to mark the suspicious nodes.
