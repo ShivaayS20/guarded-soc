@@ -50,7 +50,7 @@ GET  /incidents   Authorization: Bearer <token>
 | Endpoint | Who |
 |---|---|
 | `GET /health`, `POST /auth/login` | Everyone |
-| `GET /auth/me`, `GET /events`, `GET /incidents`, `GET /incidents/{id}` | Analyst and administrator |
+| `GET /auth/me`, `GET /events`, `GET /incidents`, `GET /incidents/{id}`, `GET /incidents/{id}/graph` | Analyst and administrator |
 | `POST /events/ingest` | Administrator |
 
 If a client changes a token, the signature no longer matches and the request gets 401.

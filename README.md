@@ -2,7 +2,7 @@
 
 A multi-agent security operations platform with runtime security enforcement for AI agents.
 
-**Status:** in development. Event ingestion, deterministic detection, correlation into incidents, risk scores, login, an incident API and an evaluation harness work. Agents, the gateway and the UI do not exist yet.
+**Status:** in development. Event ingestion, deterministic detection, correlation into incidents, risk scores, attack graphs, login, an incident API and an evaluation harness work. Agents, the gateway and the UI do not exist yet.
 
 ## Setup
 
@@ -63,17 +63,18 @@ Running this again adds nothing. Browse the events with `GET /events`.
 
 ## Creating incidents
 
-Detect, correlate and score the development and synthetic scenarios, and store the incidents:
+Detect, correlate and score the development and synthetic scenarios, and store the incidents with their attack graphs:
 
 ```
 docker compose exec backend python scripts/correlate.py --all
 ```
 
-Running this again changes nothing. See them with `GET /incidents`, highest risk first.
+Running this again changes nothing. See them with `GET /incidents`, highest risk first, and their graphs with `GET /incidents/{id}/graph`.
 
 ## Documentation
 
 - `docs/architecture/ingestion.md`: how ingestion works
 - `docs/architecture/detection-correlation.md`: how events become incidents
+- `docs/architecture/attack-graph.md`: what the graph shows and what an edge needs as evidence
 - `docs/architecture/risk-and-auth.md`: how incidents are scored, and how login works
 - `docs/evaluation/README.md`: labels, the held-out split, how to run an evaluation, and results
